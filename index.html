@@ -246,3 +246,17 @@ buildPublishPack=function(p,options={}){const out=publishGenerator(p,options),w=
 window.Aitraaz.buildPublishPack=buildPublishPack;
 refreshPublish();persistProject();
 </script>
+<script>
+// Localized topic summaries, not machine translations or invented historical assertions.
+const publishTopics=[[/badr|بدر|बदर/iu,['Badr','بدر','बदर']],[/uhud|احد|उहुद/iu,['Uhud','احد','उहुद']],[/karbala|کربلا|कर्बला/iu,['Karbala','کربلا','कर्बला']],[/abbas|عباس|अब्बास/iu,['Abbasid daur','عباسی دور','अब्बासी काल']],[/umayy|umavi|اموی|उमय्यद/iu,['Umayyad daur','اموی دور','उमय्यद काल']],[/mughal|مغل|मुगल|मुग़ल/iu,['Mughal daur','مغل دور','मुगल काल']],[/aurang|اورنگ|औरंग/iu,['Aurangzeb','اورنگزیب','औरंगज़ेब']],[/akbar|اکبر|अकबर/iu,['Akbar','اکبر','अकबर']],[/ottoman|usmani|عثمانی|उस्मानी/iu,['Usmani daur','عثمانی دور','उस्मानी काल']],[/hadith|hadees|حدیث|حديث|हदीस/iu,['Riwayat','روایت','परंपरा']]];
+const localizedGenerator=buildPublishPack;
+buildPublishPack=function(p,options={}){const out=localizedGenerator(p,options),lang=p.language,i=['roman','urdu','hindi'].indexOf(lang),w=publishCopy[lang]||publishCopy.roman;
+ const neutral=['Script ka mauzoo','اسکرپٹ کا موضوع','पटकथा का विषय'][i],topic=s=>publishTopics.filter(([r])=>r.test(s.text)).slice(0,3).map(([,v])=>v[i]).join('، ')||neutral;
+ const ranked=p.sections.map(s=>({s,power:s.claims.length+(s.risk||0)/25})).sort((a,b)=>b.power-a.power),strongest=ranked[0]?.s;
+ const endings=[' — is markazi mauzoo ka siyaaq kya hai?',' — اس مرکزی موضوع کا سیاق کیا ہے؟',' — इस मुख्य विषय का संदर्भ क्या है?'];
+ const hook=strongest?topic(strongest)+endings[i]:neutral;
+ const summary=w.summary+':\n'+p.sections.slice(0,4).map(s=>{const ids=[...new Set(s.claims.flatMap(c=>c.rules))].slice(0,2),labels=ids.map(id=>lang==='hindi'?hiRules[id]:lang==='urdu'?({dates:'تاریخ اور تعداد',history:'واقعہ اور حکمران',era:'دور اور سلطنت',place:'مقام',attribution:'منسوب روایت',sahaba:'صحابہ کا ذکر',translation:'ترجمہ اور اقتباس',absolute:'قطعی دعوے',expandedAbsolute:'عمومی دعوے',miracle:'غیر معمولی روایت',sect:'علمی تعبیر',emotion:'جذباتی زبان'}[id]||'سیاق'):({dates:'Tareekh aur tadaad',history:'Waqia aur hukmaran',era:'Daur aur saltanat',place:'Maqam',attribution:'Mansoob riwayat',sahaba:'Sahaba ka zikr',translation:'Tarjuma aur iqtibas',absolute:'Qatayi daaway',expandedAbsolute:'Aam daaway',miracle:'Ghair mamooli riwayat',sect:'Ilmi tabeer',emotion:'Jazbati zaban'}[id]||'Siyaaq'));return '• '+topic(s)+(labels.length?' — '+labels.join('، '):'')}).join('\n');
+ out.description=out.description.replace(out.hook,hook).replace(out.summary,summary).replace('\n\n'+w.excerpt,'');out.hook=hook;out.summary=summary;out.hookEvidence=strongest?{section:strongest.name,text:strongest.text}:null;return out;};
+window.Aitraaz.buildPublishPack=buildPublishPack;
+publishCopy.roman.note='Publish se pehle review karein. Hook aur khulasa script ke maujood topics se bante hain, automatic tarjuma ya fact-check nahi. Timestamps asal video se bharein; source notes aur section names aap ke asal alfaaz hain.';publishCopy.urdu.note='اشاعت سے پہلے دیکھیں۔ آغاز اور خلاصہ اسکرپٹ کے موجود موضوعات سے بنتے ہیں؛ خودکار ترجمہ یا تصدیق نہیں۔ اوقات اصل ویڈیو سے بھریں؛ حوالوں کے نوٹس اور حصوں کے نام آپ کے اصل الفاظ ہیں۔';publishCopy.hindi.note='प्रकाशन से पहले जाँचें। शुरुआत और सार पटकथा के मौजूद विषयों से बनते हैं; स्वतः अनुवाद या तथ्य-जाँच नहीं। वास्तविक वीडियो से समय भरें; स्रोत नोट और खंडों के नाम आपके मूल शब्द हैं।';refreshPublish();publishHelp();persistProject();
+</script>
