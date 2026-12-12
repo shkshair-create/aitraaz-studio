@@ -66,3 +66,14 @@ $('loadProject').onchange=async e=>{const file=e.target.files[0];if(!file)return
 window.Aitraaz.projects={get:()=>clone(library),save:persistProject,serialize:projectJSON,parse:parseProject};paintLibrary();
 </script>
 </html>
+<script>
+// Expanded offline claim triggers; all sources still need human checking.
+rules.push(
+{id:'era',label:'Dynasty / era',weight:16,cat:'source',re:/\b(?:umayyad|umayyads|abbasid|abbasids|mughal|mughals|mughalia|umavi|abbasi|ottoman|usmani|delhi sultanate|saltanat e delhi|fatimid|ayyubid)\b|اموی|عباسی|مغل|عثمانی|سلطنت دہلی|उमय्यद|अब्बासी|मुगल|मुग़ल|दिल्ली सल्तनत|उस्मानी/iu},
+{id:'place',label:'Historical location / battle site',weight:12,cat:'factual',re:/\b(?:mecca|makkah|madina|medina|damascus|baghdad|kufa|basra|jerusalem|delhi|dilli|agra|hijaz|andalus|constantinople|plassey|hattin|qadisiyya|talas)\b|مکہ|مدینہ|دمشق|بغداد|کوفہ|بصرہ|دہلی|پلاسی|قادسیہ|مक्का|मदीना|दमिश्क|बगदाद|कूफा|दिल्ली|पानीपत|प्लासी/iu},
+{id:'attribution',label:'Attributed saying / hadith: verify exact source',weight:24,cat:'source',re:/\b(?:hadith|hadees|hadis|farmaya|farmaaya|rawayat|riwayat|narrated|rasool|rasul|prophet said|hazrat.{0,45}(?:kaha|kehte))\b|حدیث|حديث|فرمایا|روایت|حضور|رسول|हदीस|हदीथ|फ़रमाया|फरमाया|हज़रत.{0,45}कहा/iu},
+{id:'sahaba',label:'Respectful Sahaba mention / interpretation',weight:18,cat:'sectarian',re:/\b(?:sahaba|sahabi|siddiq|farooq|abu bakr|abubakr|abu huraira|aisha|ayesha|hazrat ali|hazrat umar|hazrat usman|radi ?allahu|razi ?allahu|r\.a\.)|صحاب|صدیق|فاروق|ابوبکر|ابو بکر|عائشہ|رضی اللہ|सहाबा|सहाबी|अबू बक्र|आयशा|हज़रत अली|रज़ियल्लाह/iu},
+{id:'translation',label:'Translation / quotation accuracy',weight:18,cat:'factual',re:/\b(?:tarjuma|tarjama|translation|translate|quote|quotation|lafzi|matlab|meaning|arabic text)\b|ترجم|اقتباس|مفہوم|عربی متن|तर्जुमा|तरजुमा|अनुवाद|उद्धरण|मतलब/iu},
+{id:'expandedAbsolute',label:'Expanded superlative / sweeping certainty',weight:20,cat:'factual',re:/\b(?:behtareen|badtareen|azeem tareen|wahid|la ?jawab|bilkul|beshak|undisputed|unprecedented|largest|biggest|smallest|oldest|youngest|every single|no one|nobody|100 percent)\b|عظیم ترین|بہترین|بدترین|واحد|بلا شبہ|सबका|एकमात्र|निश्चित|सबसे बड़ा|सर्वश्रेष्ठ|बेमिसाल/iu}
+);
+</script>
