@@ -2,9 +2,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const rules=[
-{id:'dates',label:'Dates / numbers',weight:15,re:/[0-9٠-٩۰-۹]+|\b(?:sau|hazaar|lakh|million|hundred)\b|ہزار|لاکھ|सौ|हजार/u,cat:'factual'},
+{id:'dates',label:'Dates / numbers',weight:15,re:/[0-9٠-٩۰-۹०-९]+|\b(?:sau|hazaar|lakh|million|hundred)\b|ہزار|لاکھ|सौ|हजार/u,cat:'factual'},
 {id:'history',label:'Battles / rulers',weight:18,re:/\b(?:badr|uhud|karbala|yarmouk|yarmuk|panipat|battle|jang|ghazwa|sultan|khalifa|caliph|aurangzeb|akbar|umar|usman|uthman|ali|muawiya|yazid|salahuddin|babur)\b|بدر|احد|کربلا|يرموك|جنگ|غزو|سلطان|خلیف|خليف|علی|علي|معاوی|يزيد|یزید|اورنگ|बदर|उहुद|कर्बला|युद्ध|सुल्तान|खलीफा|अकबर|औरंगजेब|अली|उमर/ui,cat:'source'},
-{id:'absolute',label:'Superlatives / absolutes',weight:20,re:/\b(?:sab\s*se|pehl[aiy]|pehli|akhri|aakhri|hamesha|kabhi\s*nahi|only|first|last|greatest|never|always|everyone|all|best)\b|سب سے|پہل|آخری|ہمیشہ|کبھی نہیں|أول|آخر|دائما|أبدا|سبھی|सबसे|सब से|पहली|पहला|आखिरी|हमेशा|कभी नहीं/ui,cat:'factual'},
+{id:'absolute',label:'Superlatives / absolutes',weight:20,re:/\b(?:sab\s*se|pehla|pehle|pehli|pehley|akhri|aakhri|hamesha|kabhi\s*nahi|only|first|last|greatest|never|always|everyone|all|best)\b|سب سے|پہل|آخری|ہمیشہ|کبھی نہیں|أول|آخر|دائما|أبدا|سبھی|सबसे|सब से|पहली|पहला|आखिरी|हमेशा|कभी नहीं/ui,cat:'factual'},
 {id:'miracle',label:'Miracle / extraordinary assertion',weight:22,re:/\b(?:mojiza|mujiza|karamat|miracle|supernatural|chamatkar)\b|معجز|کرامت|كرامة|چمتکار|चमत्कार/ui,cat:'source'},
 {id:'sect',label:'Maslak / religious authority',weight:25,re:/\b(?:shia|sunni|sufi|wahabi|wahhabi|salafi|deobandi|barelvi|rafzi|kafir|takfir|bidat|bidaat|imamat|khilafat|fiqh|fatwa|haram|halal)\b|شیع|شيع|سنی|سني|سنّ|سلف|وہاب|بریلو|دیوبند|تکفیر|كافر|کافر|بدعت|امامت|خلافت|فقہ|فقه|فتو|حرام|حلال|शिया|सुन्नी|वहाबी|सलफी|देवबंदी|बरेलवी|काफिर|हराम|हलाल/ui,cat:'sectarian'},
 {id:'emotion',label:'Emotion / accusation',weight:20,re:/\b(?:zulm|zalim|qatl|qatal|ghaddar|gaddar|dhoka|nafrat|massacre|traitor|betray|oppress|khoon)\b|ظلم|قتل|غدار|نفرت|خون|خيانة|مجزرة|जुल्म|ज़ुल्म|हत्या|गद्दार|नफरत|खून/ui,cat:'emotional'}];
