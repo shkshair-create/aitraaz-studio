@@ -353,3 +353,14 @@ $('qualityWpm').addEventListener('change',()=>{project.qualityWpm=Math.max(60,Ma
 project.qualityWpm=project.qualityWpm||130;$('qualityWpm').value=project.qualityWpm;
 window.Aitraaz.analyze=analyze;window.Aitraaz.packText=packText;window.Aitraaz.projects.save=persistProject;window.Aitraaz.projects.parse=parseProject;window.Aitraaz.qualityReport=qualityReport;refreshQuality();persistProject();
 </script>
+<script>
+// Reply memory: exact existing objection archetypes only; project-local, never semantic.
+const memoryKeys=new Set([...rules.map(r=>r.id),'source','sectarian','factual','emotional','troll','engagement','advice','packaging','authenticity']);
+function validReplyBank(a){return Array.isArray(a)&&a.length<=500&&new Set(a.map(x=>x&&x.id)).size===a.length&&a.every(x=>x&&typeof x.id==='string'&&/^[a-z0-9-]+$/i.test(x.id)&&(x.archetype===null||memoryKeys.has(x.archetype))&&['roman','urdu','hindi'].includes(x.language)&&typeof x.text==='string'&&!!x.text.trim()&&x.text.length<=4000)}
+function replyBank(){if(!validReplyBank(project.replyBank||[]))project.replyBank=[];return project.replyBank||(project.replyBank=[])}
+function ownSuggestions(c){return c.hostile||!c.match?[]:replyBank().filter(x=>x.archetype===c.match.rule&&x.language===$('language').value).slice().reverse()}
+function rememberReply(c){const text=(c.customReply||'').trim();if(!text||text.length>4000)return false;const a=replyBank(),archetype=c.hostile?null:c.match?.rule||null,language=$('language').value;if(a.some(x=>x.text===text&&x.archetype===archetype&&x.language===language))return true;if(a.length>=500)return false;a.push({id:uid(),archetype,language,text});persistProject();return true}
+const memoryParse=parseProject;parseProject=function(text){const p=memoryParse(text);if(p.replyBank!==undefined&&!validReplyBank(p.replyBank))throw Error('Invalid personal reply bank');if((p.comments||[]).some(c=>c.customReply!==undefined&&(typeof c.customReply!=='string'||c.customReply.length>4000)))throw Error('Invalid edited reply');p.replyBank=p.replyBank||[];return p};
+window.Aitraaz.replyMemory={validate:validReplyBank,suggestions:ownSuggestions};window.Aitraaz.projects.parse=parseProject;
+replyBank();
+</script>
