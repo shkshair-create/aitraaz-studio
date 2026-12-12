@@ -295,3 +295,21 @@ const commentRender=render;render=function(){commentRender();refreshComments()};
 $('language').addEventListener('change',()=>refreshComments());
 window.Aitraaz.comments={match:matchComment,refresh:refreshComments};refreshComments();
 </script>
+
+<script>
+// Project comments are additive schema-1 data; legacy projects need no migration.
+function validComments(items){return Array.isArray(items)&&items.length<=5000&&new Set(items.map(c=>c&&c.id)).size===items.length&&items.every(c=>c&&typeof c.id==='string'&&/^[a-z0-9-]+$/i.test(c.id)&&typeof c.text==='string'&&c.text.length<=4000&&['needs','replied','ignore'].includes(c.status))}
+function syncComments(){if(!validComments(project.comments||[]))project.comments=[];project.comments=project.comments||[];const p=state||{language:$('language').value,sections:[]};project.comments.forEach(c=>Object.assign(c,matchComment(c.text,p)));if(state)state.comments=clone(project.comments)}
+const commentsPersist=persistProject;persistProject=function(){syncComments();commentsPersist()};
+const commentsParse=parseProject;parseProject=function(text){const p=commentsParse(text);if(p.comments!==undefined&&!validComments(p.comments))throw Error(commentCopy[p.language].limit);p.comments=p.comments||[];return p};
+const commentsPack=packText;packText=function(p){const w=commentCopy[p.language]||commentCopy.roman;return commentsPack(p)+'\n\n'+w.heading+'\n'+(p.comments||[]).map((c,i)=>{const r=matchComment(c.text,p);return (i+1)+'. '+c.text+'\n'+w.status+': '+(w[c.status]||w.needs)+'\n'+w.match+': '+(r.match?r.match.sectionName+' — '+r.match.objection:w.none)+'\n'+(r.hostile?w.ignored:r.confidence==='high'?w.confident:r.confidence==='review'?w.review:w.none)+'\n'+(r.best?(r.match.pinned?w.pinned:w.suggested)+': '+r.best+'\n':'')+w.reply+': '+r.reply}).join('\n\n')};
+// Both objection packs and restorable project JSON include the latest matches and statuses.
+const commentsDownload=download;download=function(kind){persistProject();commentsDownload(kind)};
+const commentsAnalyze=analyze;analyze=function(text,lang){const p=commentsAnalyze(text,lang);p.version='0.7.0';return p};
+function commentsHelp(){document.querySelectorAll('summary').forEach(el=>{if(/v0\.[567]\.0/.test(el.textContent))el.textContent=el.textContent.replace(/v0\.[567]\.0/g,'v0.7.0')});titleHelp.textContent=titleHelp.textContent.replace(/v0\.[567]\.0/g,'v0.7.0');$('publishHelp').textContent=$('publishHelp').textContent.replace(/v0\.[567]\.0/g,'v0.7.0');let help=$('commentsHelp');if(!help){help=document.createElement('p');help.id='commentsHelp';titleHelp.after(help)}help.textContent='v0.7.0 · '+commentCopy[$('language').value].heading+' — '+commentCopy[$('language').value].note}
+const commentsOpen2=openProject;openProject=function(p){if(!validComments(p.comments||[]))p.comments=[];commentsOpen2(p);commentsHelp()};
+$('language').addEventListener('change',()=>{refreshComments();commentsHelp();persistProject()});
+const addCommentsBase=$('addComments').onclick;$('addComments').onclick=()=>{const raw=$('commentInput').value.trim(),count=raw.split(/\n\s*\n/u.test(raw)?/\n\s*\n+/u:/\n/u).filter(x=>x.trim()).length;if((project.comments||[]).length+count>5000){$('commentsNotice').textContent=commentCopy[$('language').value].limit;return}addCommentsBase()};
+window.Aitraaz.projects.save=persistProject;window.Aitraaz.projects.parse=parseProject;window.Aitraaz.analyze=analyze;window.Aitraaz.packText=packText;window.Aitraaz.comments.validate=validComments;
+syncComments();refreshComments();commentsHelp();persistProject();
+</script>
