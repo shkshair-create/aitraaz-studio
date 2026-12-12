@@ -315,3 +315,21 @@ const addCommentsBase=$('addComments').onclick;$('addComments').onclick=()=>{con
 window.Aitraaz.projects.save=persistProject;window.Aitraaz.projects.parse=parseProject;window.Aitraaz.analyze=analyze;window.Aitraaz.packText=packText;window.Aitraaz.comments.validate=validComments;
 syncComments();refreshComments();commentsHelp();persistProject();
 </script>
+<script>
+// Script Quality v0.8: lexical rehearsal heuristics, never authenticity judgments.
+function qualityWords(t){return (t.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[])}
+function scriptQuality(sections,wpm=130){
+ wpm=Math.max(60,Math.min(240,Number(wpm)||130));
+ const rows=sections.map(s=>{const words=qualityWords(s.text),sentences=s.text.split(/[.!?۔؟।\n]+/u).map(qualityWords).filter(a=>a.length);return {name:s.name,words:words.length,seconds:Math.round(words.length/wpm*60),longSentences:sentences.filter(a=>a.length>30).length,sentences:sentences.length,longShare:sentences.length?sentences.filter(a=>a.length>30).reduce((n,a)=>n+a.length,0)/Math.max(1,words.length):0}});
+ const first=(sections[0]?.text||'').split(/\n|(?<=[.!?۔؟।])\s+/u).filter(x=>x.trim()).slice(0,2).join(' '),hook={curiosity:/kyun|kaise|raaz|lekin|magar|راز|کیوں|کیسے|لیکن|क्यों|कैसे|रहस्य|लेकिन/iu.test(first),address:/\b(aap|tum|sochiye|dekhiye)\b|آپ|سوچیے|دیکھیے|आप|सोचिए|देखिए/iu.test(first),question:/[?؟]/u.test(first),number:/\p{N}/u.test(first),emotion:/hairat|khauf|umeed|dard|حیرت|خوف|امید|درد|हैरान|डर|उम्मीद|दर्द/iu.test(first)};
+ const pacing=rows.map((r,i)=>{const ns=[rows[i-1],rows[i+1]].filter(Boolean).map(x=>x.words),avg=ns.reduce((a,b)=>a+b,0)/ns.length;return {...r,short:r.seconds<15,long:r.seconds>150,relative:ns.length>0&&avg>0&&(r.words>avg*2.5||r.words<avg*.35)}});
+ const text=sections.map(s=>s.text).join(' '),tokens=qualityWords(text),counts=new Map();tokens.forEach(w=>counts.set(w,(counts.get(w)||0)+1));
+ const fillers=['basically','actually','matlab','yani','darasal','asal mein','you know','مطلب','یعنی','دراصل','اصل میں','मतलब','यानी','दरअसल','असल में'];
+ const powers=['sabse','hamesha','kabhi','azeem','behtareen','سب','ہمیشہ','کبھی','عظیم','بہترین','सबसे','हमेशा','कभी','महान','बेहतरीन'];
+ function countPhrase(p){const a=qualityWords(p);let n=0;for(let i=0;i<=tokens.length-a.length;i++)if(a.every((x,j)=>tokens[i+j]===x))n++;return n}
+ const repeats=[...fillers.map(word=>({word,count:countPhrase(word),kind:'filler'})),...powers.map(word=>({word,count:counts.get(word)||0,kind:'power'}))].filter(x=>x.count>=3);
+ const hookScore=Math.min(100,Object.values(hook).filter(Boolean).length*25),paceScore=Math.max(0,100-pacing.filter(r=>r.short||r.long||r.relative).length/Math.max(1,rows.length)*70),sentenceScore=Math.max(0,100-rows.filter(r=>r.longShare>.6).length/Math.max(1,rows.length)*80),repeatScore=Math.max(0,100-repeats.reduce((n,r)=>n+(r.count-2)*8,0));
+ return {schema:1,wpm,score:Math.round((hookScore+paceScore+sentenceScore+repeatScore)/4),rules:{hook:hookScore,pacing:Math.round(paceScore),sentences:Math.round(sentenceScore),repetition:repeatScore},hook,pacing,repeats,signals:{words:tokens.length,questions:(text.match(/[?؟]/gu)||[]).length,address:tokens.filter(x=>['aap','tum','آپ','تم','आप','तुम','sochiye','سوچیے','सोचिए'].includes(x)).length},thresholds:{shortSeconds:15,longSeconds:150,longSentenceWords:30,dominantShare:.6,neighborRatio:2.5},note:'Lexical estimates; not a verdict on accuracy, faith, or audience response.'};
+}
+window.Aitraaz.scriptQuality=scriptQuality;
+</script>
