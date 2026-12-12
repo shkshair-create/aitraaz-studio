@@ -229,3 +229,20 @@ function publishHelp(){const summary=Array.from(document.querySelectorAll('summa
 const publishHelpOpen=openProject;openProject=function(p){publishHelpOpen(p);publishHelp()};
 refreshPublish();publishHelp();persistProject();
 </script>
+<script>
+// Reuse the title checker's lexical promise guard; excerpts are never new factual claims.
+const publishGenerator=buildPublishPack;
+buildPublishPack=function(p,options={}){const out=publishGenerator(p,options),w=publishCopy[p.language]||publishCopy.roman,parts=p.sections||[];
+ const allowed=text=>checkTitle(p,text,'').risk===0&&!rules.filter(r=>['absolute','expandedAbsolute','miracle'].includes(r.id)).some(r=>r.re.test(text));
+ const brief=text=>{const words=text.trim().split(/\s+/u);return words.slice(0,36).join(' ')+(words.length>36?' …':'')};
+ const ranked=parts.map(s=>({s,power:s.claims.length+(s.risk||0)/25})).sort((a,b)=>b.power-a.power);
+ const sentences=s=>s.text.split(/\n+|(?<=[.!?۔؟।])\s+/u).map(t=>t.trim()).filter(t=>t&&allowed(t));
+ const chosen=ranked.flatMap(x=>sentences(x.s))[0]||'';
+ const neutral=({roman:'Script ke markazi mauzoo ka siyaaq',urdu:'اسکرپٹ کے مرکزی موضوع کا سیاق',hindi:'पटकथा के मुख्य विषय का संदर्भ'})[p.language];
+ const hook=chosen?w.hook+': «'+brief(chosen)+'»':neutral;
+ const summary=w.summary+':\n'+parts.slice(0,4).map((s,i)=>{const line=sentences(s)[0];return '• '+(line?'«'+brief(line)+'»':neutral+' ('+(i+1)+')')}).join('\n');
+ out.description=out.description.replace(out.hook,hook).replace(out.summary,summary);out.hook=hook;out.summary=summary;out.promiseCheck=checkTitle(p,chosen,'');
+ const seen=new Set();out.tags=out.tags.filter(t=>{const key=t.normalize('NFKC').toLowerCase();if(seen.has(key))return false;seen.add(key);return true});return out;};
+window.Aitraaz.buildPublishPack=buildPublishPack;
+refreshPublish();persistProject();
+</script>
