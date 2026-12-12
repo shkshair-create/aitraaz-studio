@@ -377,3 +377,24 @@ $('language').addEventListener('change',()=>{refreshComments();refreshQuality()}
 window.Aitraaz.comments.refresh=refreshComments;window.Aitraaz.analyze=analyze;window.Aitraaz.replyMemory.refresh=paintReplyBank;
 refreshComments();refreshQuality();persistProject();
 </script>
+<script>
+// v0.10: opt-in library-level reply memory; imported data is validated before mutation.
+const sharedWords={roman:{share:'Har project mein share karein',shared:'Shared · mera jawab',export:'Jawab bank JSON save karein',import:'Jawab bank JSON load karein',note:'Jawab default isi project mein rehta hai. Shared chunne par har project mein wohi aitraaz aur zubaan milne par sujhao aata hai. Sirf lafzi matching; jawab kabhi khud nahi lagta.',bad:'Bank load nahi hua: ',ok:'Jawab bank load ho gaya.'},urdu:{share:'ہر منصوبے میں مشترک کریں',shared:'مشترک · میرا جواب',export:'جواب بینک JSON محفوظ کریں',import:'جواب بینک JSON کھولیں',note:'جواب پہلے اسی منصوبے تک محدود ہے۔ مشترک کرنے پر ہر منصوبے میں اسی اعتراض اور زبان پر تجویز ملتی ہے۔ صرف لفظی ملاپ؛ جواب خود نہیں لگتا۔',bad:'بینک نہیں کھلا: ',ok:'جواب بینک کھل گیا۔'},hindi:{share:'हर प्रोजेक्ट में साझा करें',shared:'साझा · मेरा जवाब',export:'जवाब बैंक JSON सहेजें',import:'जवाब बैंक JSON खोलें',note:'जवाब पहले इसी प्रोजेक्ट में रहता है। साझा चुनने पर हर प्रोजेक्ट में वही आपत्ति और भाषा मिलने पर सुझाव आता है। केवल शाब्दिक मिलान; जवाब खुद नहीं लगता।',bad:'बैंक नहीं खुला: ',ok:'जवाब बैंक खुल गया।'}};
+const sharedValidBase=validReplyBank;
+validReplyBank=function(a){return sharedValidBase(a)&&a.every(x=>x.shared===undefined||typeof x.shared==='boolean')};
+function sharedBank(){return library.sharedReplyBank||(library.sharedReplyBank=[])}
+if(library.sharedReplyBank!==undefined&&(!validReplyBank(library.sharedReplyBank)||library.sharedReplyBank.some(x=>x.shared!==true))){library.sharedReplyBank=[];storageBlocked=true}
+function allReplyBank(){return [...replyBank(),...sharedBank()]}
+ownSuggestions=function(c){return c.hostile||!c.match?[]:allReplyBank().filter(x=>x.archetype===c.match.rule&&x.language===$('language').value).slice().reverse()};
+function mergeShared(a){const next=clone(sharedBank());a.forEach(x=>{if(next.some(y=>y.text===x.text&&y.language===x.language&&y.archetype===x.archetype))return;const entry=clone(x);if(next.some(y=>y.id===entry.id))entry.id=uid();entry.shared=true;next.push(entry)});if(!validReplyBank(next))throw Error('Shared bank limit: 500');return next}
+const sharedProjectJSON=projectJSON;
+projectJSON=function(){const file=JSON.parse(sharedProjectJSON());file.sharedReplyBank=clone(sharedBank());return JSON.stringify(file,null,2)};
+const sharedParse=parseProject;
+parseProject=function(text){const p=sharedParse(text),file=JSON.parse(text);if(file.sharedReplyBank!==undefined&&(!validReplyBank(file.sharedReplyBank)||file.sharedReplyBank.some(x=>x.shared!==true)))throw Error('Invalid shared reply bank');return p};
+const sharedImport=importProject;
+importProject=function(text){parseProject(text);const file=JSON.parse(text),next=mergeShared([...(file.sharedReplyBank||[]),...(file.project.replyBank||[]).filter(x=>x.shared)]);file.project.replyBank=(file.project.replyBank||[]).filter(x=>!x.shared);if(!sharedImport(JSON.stringify(file)))return false;library.sharedReplyBank=next;persistProject();refreshComments();return true};
+function bankJSON(){return JSON.stringify({format:'aitraaz-reply-bank',schema:1,entries:clone(allReplyBank())},null,2)}
+function importBank(text){const file=JSON.parse(text);if(file.format!=='aitraaz-reply-bank'||file.schema!==1||!validReplyBank(file.entries))throw Error('Invalid reply bank JSON');const shared=mergeShared(file.entries.filter(x=>x.shared)),local=clone(replyBank());file.entries.filter(x=>!x.shared).forEach(x=>{if(local.some(y=>y.text===x.text&&y.language===x.language&&y.archetype===x.archetype))return;const entry=clone(x);if(local.some(y=>y.id===entry.id))entry.id=uid();entry.shared=false;local.push(entry)});if(!validReplyBank(local))throw Error('Project bank limit: 500');project.replyBank=local;library.sharedReplyBank=shared;persistProject();refreshComments()}
+window.Aitraaz.replyMemory={...window.Aitraaz.replyMemory,validate:validReplyBank,suggestions:ownSuggestions,serialize:bankJSON,import:importBank};window.Aitraaz.projects.serialize=projectJSON;window.Aitraaz.projects.parse=parseProject;
+persistProject();
+</script>
