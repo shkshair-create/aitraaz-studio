@@ -413,3 +413,8 @@ const sharedAnalyze=analyze;analyze=function(text,lang){const p=sharedAnalyze(te
 window.Aitraaz.analyze=analyze;window.Aitraaz.comments.refresh=refreshComments;window.Aitraaz.comments.stats=commentStats;window.Aitraaz.replyMemory.refresh=paintReplyBank;
 refreshComments();refreshQuality();persistProject();
 </script>
+<script>
+// Banks have independent 500-entry limits; a portable file may contain both scopes.
+importBank=function(text){const file=JSON.parse(text);if(file.format!=='aitraaz-reply-bank'||file.schema!==1||!Array.isArray(file.entries)||file.entries.length>1000)throw Error('Invalid reply bank JSON');const incomingShared=file.entries.filter(x=>x&&x.shared===true),incomingLocal=file.entries.filter(x=>!x||x.shared!==true);if(!validReplyBank(incomingShared)||!validReplyBank(incomingLocal))throw Error('Invalid reply bank entries');const shared=mergeShared(incomingShared),local=clone(replyBank());incomingLocal.forEach(x=>{if(local.some(y=>y.text===x.text&&y.language===x.language&&y.archetype===x.archetype))return;const entry=clone(x);if(local.some(y=>y.id===entry.id))entry.id=uid();entry.shared=false;local.push(entry)});if(!validReplyBank(local))throw Error('Project bank limit: 500');project.replyBank=local;library.sharedReplyBank=shared;persistProject();refreshComments()};
+window.Aitraaz.replyMemory.import=importBank;
+</script>
