@@ -116,3 +116,18 @@ window.Aitraaz.analyze=analyze;window.Aitraaz.packText=packText;
 if(state)render();hindiUI();
 </script>
 </html>
+
+<script>
+// v0.5 title workspace; local-only, legacy-safe fields.
+const titleWords={roman:['Title aur Thumbnail','Video ka title','Thumbnail mein kya nazar aata hai? (ikhtiyari)','Title check script ke baad yahan aayega.'],urdu:['عنوان اور تھمب نیل','ویڈیو کا عنوان','تھمب نیل میں کیا دکھائی دیتا ہے؟ (اختیاری)','اسکرپٹ کے تجزیے کے بعد عنوان کی جانچ یہاں آئے گی۔'],hindi:['शीर्षक और थंबनेल','वीडियो का शीर्षक','थंबनेल में क्या दिखता है? (वैकल्पिक)','पटकथा के विश्लेषण के बाद शीर्षक की जाँच यहाँ आएगी।']};
+const titlePanel=document.createElement('section');titlePanel.className='panel';titlePanel.id='titlePanel';titlePanel.innerHTML='<h2 id="titleHeading"></h2><label id="titleLabel" for="videoTitle"></label><input id="videoTitle" maxlength="300" dir="auto"><label id="thumbLabel" for="thumbnailNotes"></label><textarea id="thumbnailNotes" maxlength="1500" dir="auto" style="min-height:85px"></textarea><div id="titleReport" aria-live="polite" dir="auto"></div>';
+projectBar.after(titlePanel);
+function titleLabels(){const w=titleWords[$('language').value]||titleWords.roman;['titleHeading','titleLabel','thumbLabel'].forEach((id,i)=>$(id).textContent=w[i]);if(!state)$('titleReport').textContent=w[3];titlePanel.dir=$('language').value==='urdu'?'rtl':'ltr'}
+const titlePersist=persistProject;persistProject=function(){project.videoTitle=$('videoTitle').value;project.thumbnailNotes=$('thumbnailNotes').value;if(state){state.videoTitle=project.videoTitle;state.thumbnailNotes=project.thumbnailNotes}titlePersist()};
+const titleOpen=openProject;openProject=function(p){$('videoTitle').value=typeof p.videoTitle==='string'?p.videoTitle:'';$('thumbnailNotes').value=typeof p.thumbnailNotes==='string'?p.thumbnailNotes:'';titleOpen(p);titleLabels()};
+const titleParse=parseProject;parseProject=function(text){const p=titleParse(text);for(const key of ['videoTitle','thumbnailNotes'])if(p[key]!==undefined&&typeof p[key]!=='string')throw Error('Invalid title workspace');p.videoTitle=p.videoTitle||'';p.thumbnailNotes=p.thumbnailNotes||'';return p};
+window.Aitraaz.projects.parse=parseProject;
+['videoTitle','thumbnailNotes'].forEach(id=>$(id).addEventListener('input',()=>{persistProject();if(window.refreshTitleCheck)refreshTitleCheck()}));
+$('language').addEventListener('change',titleLabels);
+$('videoTitle').value=project.videoTitle||'';$('thumbnailNotes').value=project.thumbnailNotes||'';titleLabels();
+</script>
