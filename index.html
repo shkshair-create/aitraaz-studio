@@ -1039,10 +1039,10 @@ function sectionDuplicateApply(index){
  if(!state||state.language!==lang||draft.length!==state.sections.length||draft.some((d,i)=>d.text!==state.sections[i].text))return {ok:false,reason:'stale'};
  const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
  const auto=n=>({roman:'Section ',urdu:'حصہ ',hindi:'खंड '})[lang]+readTimingNumber(n,lang);
- const isAuto=(name,i)=>name==='Section '+(i+1)||name===auto(i+1)||name===({roman:'Section ',urdu:'حصہ ',hindi:'खंड '})[lang]+(i+1);
+ const isAuto=name=>/^(?:Section|حصہ|खंड) [0-9۰-۹٠-٩०-९]+$/u.test(name);
  const parts=state.sections.map((s,i)=>({name:s.name,text:s.text,auto:isAuto(s.name,i)})),original=parts[index];
  parts.splice(index+1,0,{name:original.name+({roman:' (naqal)',urdu:' (نقل)',hindi:' (प्रति)'})[lang],text:original.text,auto:original.auto});
- parts.forEach((s,i)=>{if(s.auto)s.name=auto(i+1)});
+ if(original.auto)parts[index+1].name=auto(index+2);
  const text=parts.map(s=>'# '+s.name.replace(/[\r\n]/g,' ')+'\n'+s.text).join('\n\n');
  const fresh=analyze(text,lang),next=clone(state);
  if(fresh.sections.length!==parts.length||fresh.sections.some((s,i)=>s.text!==parts[i].text))return {ok:false,reason:'boundary'};
