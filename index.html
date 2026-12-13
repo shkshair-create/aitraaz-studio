@@ -864,3 +864,30 @@ const longTakeQualityBase=refreshQuality;refreshQuality=function(){longTakeQuali
 const longTakeAnalyzeBase=analyze;analyze=function(text,lang){const a=longTakeAnalyzeBase(text,lang);a.version='0.22.0';return a};Aitraaz.analyze=analyze;
 Object.assign(Aitraaz.recording,{text:recordingText,refresh:paintRecording});Object.assign(Aitraaz.longTakes,{lines:longTakeLines});refreshQuality();paintRecording();
 </script>
+
+<script>
+// v0.23: sentence-boundary splits, no word slicing or remote services.
+const sectionSplitUndo=new Map();
+function sectionSentenceEnds(text){const ends=[];const re=/[.!?۔؟।]+["'”’»)]*(?=\s|$)/gu;let m;while((m=re.exec(text))){const at=m.index+m[0].length;if(text.slice(0,at).trim()&&text.slice(at).trim())ends.push(at)}return ends}
+function sectionSplitApply(index,at){
+ const draft=splitScript($('script').value),s=draft[index];
+ if(!s||!state||state.language!==$('language').value||draft.length!==state.sections.length||draft.some((d,i)=>d.text!==state.sections[i].text))return {ok:false,reason:'stale'};
+ if(!sectionSentenceEnds(s.text).includes(at))return {ok:false,reason:'boundary'};
+ const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
+ const lang=$('language').value,auto=n=>({roman:'Section ',urdu:'حصہ ',hindi:'खंड '})[lang]+readTimingNumber(n,lang);
+ const parts=draft.map((d,i)=>({name:state.sections[i].name,text:d.text}));
+ parts.splice(index,1,{name:state.sections[index].name,text:s.text.slice(0,at).trim()},{name:auto(index+2),text:s.text.slice(at).trim()});
+ const text=parts.map(d=>'# '+d.name.replace(/[\r\n]/g,' ')+'\n'+d.text).join('\n\n');
+ const next=analyze(text,lang);
+ if(next.sections.length!==parts.length||next.sections.some((d,i)=>d.text!==parts[i].text))return {ok:false,reason:'boundary'};
+ next.sections.forEach((d,i)=>{const old=state.sections[i<=index?i:i===index+1?index:i-1];d.name=parts[i].name;d.claims.forEach(c=>{const prior=old.claims.find(x=>x.text===c.text);if(prior)c.source=prior.source||''});d.objections.forEach(o=>{const prior=old.objections.find(x=>replyKey(x)===replyKey(o));if(prior?.pinnedAnswer){o.pinnedAnswer=prior.pinnedAnswer;o.answer=prior.pinnedAnswer;o.suggestions=prior.suggestions||[prior.answer,...(prior.alternatives||[])];o.alternatives=o.suggestions.filter(x=>x!==o.answer)}})});
+ project.history.push(clone(state));const slot=project.history.length-1;
+ // Original text/time snapshots remain unchanged; old positions are explicitly stale.
+ (project.takeMarks||[]).forEach(m=>{if(m.section>index)m.section++});
+ if(project.readingPosition?.section>index)project.readingPosition.section++;
+ $('script').value=text;state=next;const stack=sectionSplitUndo.get(project.id)||[];stack.push({before,after:text,slot});sectionSplitUndo.set(project.id,stack);
+ render();refreshQuality();persistProject();paintHistory();takePaint();paintRecording();return {ok:true,index,at};
+}
+function sectionSplitRestore(){const stack=sectionSplitUndo.get(project.id)||[],last=stack[stack.length-1];if(!last)return false;if($('script').value!==last.after)return false;stack.pop();$('script').value=last.before.script;state=clone(last.before.analysis);project.takeMarks=clone(last.before.marks);if(last.before.reading)project.readingPosition=clone(last.before.reading);else delete project.readingPosition;render();refreshQuality();persistProject();paintHistory();takePaint();paintRecording();return true}
+Aitraaz.sectionSplit={ends:sectionSentenceEnds,apply:sectionSplitApply,undo:sectionSplitRestore};
+</script>
