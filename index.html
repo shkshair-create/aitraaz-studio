@@ -1098,3 +1098,8 @@ const bestQualityBase=refreshQuality;refreshQuality=function(){bestQualityBase()
 const bestAnalyzeBase=analyze;analyze=function(text,lang){const a=bestAnalyzeBase(text,lang);a.version='0.28.0';return a};Aitraaz.analyze=analyze;Aitraaz.takes.validate=validTakeMarks;
 refreshQuality();paintHistory();takePaint();paintRecording();
 </script>
+<script>
+// Reject malformed attempts without throwing; legacy unflagged files remain valid.
+validTakeMarks=function(marks){if(marks===undefined)return bestValidBase(marks);if(!Array.isArray(marks)||!marks.every(m=>m&&typeof m==='object'&&(m.attempts===undefined||Array.isArray(m.attempts)&&m.attempts.every(e=>e&&typeof e==='object'&&!Array.isArray(e)&&(e.best===undefined||typeof e.best==='boolean')))))return false;const clean=clone(marks);clean.forEach(m=>(m.attempts||[]).forEach(e=>delete e.best));if(!bestValidBase(clean))return false;const seen=new Set();return marks.every(m=>(m.attempts||[]).every(e=>{if(!e.best)return true;const key=JSON.stringify([m.section,m.language]);if(seen.has(key))return false;seen.add(key);return true}))};Aitraaz.takes.validate=validTakeMarks;
+sectionMergeApply=function(index){const candidates=(project.takeMarks||[]).filter(m=>m.language===$('language').value&&(m.section===index||m.section===index+1)).slice().sort((a,b)=>a.section-b.section),chosen=candidates.find(m=>(m.attempts||[]).some(e=>e.best));const result=bestMergeBase(index);if(result.ok){(project.takeMarks||[]).filter(m=>m.section===index&&m.language===$('language').value&&m.id!==chosen?.id).forEach(m=>(m.attempts||[]).forEach(e=>delete e.best));persistProject();takePaint();takeTimeSections();paintRecording()}return result};Aitraaz.sectionMerge.apply=sectionMergeApply;
+</script>
