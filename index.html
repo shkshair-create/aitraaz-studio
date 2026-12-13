@@ -531,3 +531,16 @@ const seriesStandaloneImport=importProject;importProject=function(text){const fi
 if(!validSeries(library.series))storageBlocked=true;
 window.Aitraaz.series.themes=seriesThemes;paintSeries();persistProject();
 </script>
+<script>
+// v0.14 reply drafts are project-local, additive schema-1 comment data.
+const composerWords={
+roman:{open:'Jawab likhein',draft:'YouTube ke liye jawab ka draft',close:'Band karein',copy:'YouTube ke liye copy',guide:'Adab se jawab dein; zati hamlon ke bajaye daleel aur siyaaq par baat karein. Kuch bhi YouTube par nahi bheja jata.',warn:'Lehje ka ishara: kuch alfaaz sakht lag sakte hain. Khud review karein; na rok hai na khud tabdeeli.',calm:'Is lafzi check ko sakht alfaaz nahi mile. Yeh adab ki guarantee nahi; khud review karein.',mark:'Copy ho gaya. Is comment ko jawab diya mark karein? YouTube par khud paste aur send karein.',saved:'Draft isi project mein khud mehfooz hota hai.'},
+ urdu:{open:'جواب لکھیں',draft:'یوٹیوب کے لیے جواب کا مسودہ',close:'بند کریں',copy:'یوٹیوب کے لیے نقل کریں',guide:'ادب سے جواب دیں؛ ذاتی حملوں کے بجائے دلیل اور سیاق پر بات کریں۔ یوٹیوب پر کچھ نہیں بھیجا جاتا۔',warn:'لہجے کا اشارہ: کچھ الفاظ سخت لگ سکتے ہیں۔ خود دیکھیں؛ نہ پابندی ہے نہ خودکار تبدیلی۔',calm:'اس لفظی جانچ کو سخت الفاظ نہیں ملے۔ یہ ادب کی ضمانت نہیں؛ خود دیکھیں۔',mark:'نقل ہو گیا۔ اس تبصرے کو جواب دیا نشان لگائیں؟ یوٹیوب پر خود چسپاں کرکے بھیجیں۔',saved:'مسودہ اسی منصوبے میں خود محفوظ ہوتا ہے۔'},
+ hindi:{open:'जवाब लिखें',draft:'यूट्यूब के लिए जवाब का मसौदा',close:'बंद करें',copy:'यूट्यूब के लिए कॉपी करें',guide:'सम्मान से जवाब दें; निजी हमलों के बजाय तर्क और संदर्भ पर बात करें। यूट्यूब पर कुछ नहीं भेजा जाता।',warn:'लहजे का संकेत: कुछ शब्द कठोर लग सकते हैं। खुद जाँचें; न रोक है न अपने आप बदलाव।',calm:'इस शाब्दिक जाँच को कठोर शब्द नहीं मिले। सम्मान की गारंटी नहीं; खुद जाँचें।',mark:'कॉपी हो गया। इस टिप्पणी को जवाब दिया चिह्नित करें? यूट्यूब पर खुद पेस्ट करके भेजें।',saved:'मसौदा इसी प्रोजेक्ट में अपने आप सहेजा जाता है।'}
+};
+function replyTone(text){return /\b(?:idiot|stupid|moron|shut up|go to hell|fuck|bastard|chutiya|bakwas|jahil)\b|جاہل|بکواس|چپ کرو|بیوقوف|بے وقوف|बेवकूफ|बकवास|चुप रहो|मूर्ख/iu.test(text)}
+function composerSeed(c){if(c.replyDraft!==undefined)return c.replyDraft;if(c.customReply!==undefined)return c.customReply;if(!c.match||c.hostile)return '';return ownSuggestions(c)[0]?.text||c.best||''}
+const composerParseBase=parseProject;parseProject=function(text){const p=composerParseBase(text);if((p.comments||[]).some(c=>c.replyDraft!==undefined&&(typeof c.replyDraft!=='string'||c.replyDraft.length>10000)))throw Error('Invalid reply draft (10000 characters maximum)');return p};
+Object.assign(window.Aitraaz.projects,{parse:parseProject});
+window.Aitraaz.composer={tone:replyTone,seed:composerSeed};
+</script>
