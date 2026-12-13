@@ -940,3 +940,15 @@ const mergeQualityBase=refreshQuality;refreshQuality=function(){mergeQualityBase
 const mergeAnalyzeBase=analyze;analyze=function(text,lang){const a=mergeAnalyzeBase(text,lang);a.version='0.24.0';return a};Aitraaz.analyze=analyze;
 $('language').addEventListener('change',()=>{paintSectionMerges();paintHistory()});Object.assign(Aitraaz.sectionMerge,{choose:chooseSectionMerge});refreshQuality();paintHistory();
 </script>
+
+<script>
+// Keep both original and subsequently edited snapshots on repeated merges.
+const mergeRetainBase=sectionMergeApply;sectionMergeApply=function(i){const originals=state?.sections.slice(i,i+2).map(s=>clone(s));const r=mergeRetainBase(i);if(r.ok){state.sections[i].mergeSnapshots=originals.flatMap(s=>{const prior=s.mergeSnapshots;delete s.mergeSnapshots;return Array.isArray(prior)&&prior.length?[...prior,s]:[s]});render();refreshQuality();persistProject()}return r};Aitraaz.sectionMerge.apply=sectionMergeApply;
+// A later split keeps the merged section's snapshots on the first part, not duplicated.
+const mergeSplitRetainBase=sectionSplitApply;sectionSplitApply=function(i,at){const snapshots=state?.sections[i]?.mergeSnapshots?clone(state.sections[i].mergeSnapshots):null;const r=mergeSplitRetainBase(i,at);if(r.ok&&snapshots){state.sections[i].mergeSnapshots=snapshots;render();refreshQuality();persistProject()}return r};Aitraaz.sectionSplit.apply=sectionSplitApply;
+mergeWords.roman.details='Mehfooz hisson ke snapshots / source notes / pinned jawab';mergeWords.urdu.details='محفوظ حصوں کے عکس / حوالے / پن جواب';mergeWords.hindi.details='सुरक्षित खंडों के स्नैपशॉट / स्रोत नोट / पिन जवाब';
+mergeWords.roman.help+=' Dobara merge par asal aur darmiyani edited snapshots rehte hain. Merged hissay ko split karein to yeh snapshots pehlay hissay par rehte hain, dobara taqseem nahi hote.';
+mergeWords.urdu.help+=' دوبارہ ملانے پر اصل اور درمیانی ترمیم شدہ عکس رہتے ہیں۔ ملے حصے کو تقسیم کریں تو یہ عکس پہلے حصے پر رہتے ہیں، دوبارہ تقسیم نہیں ہوتے۔';
+mergeWords.hindi.help+=' फिर मिलाने पर मूल और बीच के संपादित स्नैपशॉट रहते हैं। मिले खंड को बाँटें तो ये स्नैपशॉट पहले हिस्से पर रहते हैं, फिर बाँटे नहीं जाते।';
+refreshQuality();
+</script>
