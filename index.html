@@ -688,3 +688,11 @@ const markHelpBase=refreshQuality;refreshQuality=function(){markHelpBase();if(st
 $('language').addEventListener('change',()=>{takePaint();refreshQuality()});
 Aitraaz.takes.text=takeMarksText;Aitraaz.takes.refresh=takePaint;refreshQuality();takePaint();
 </script>
+<script>
+// Keep unanalysed drafts visible; saved marks on removed sections are retained.
+const markDataBase=markCheckData;markCheckData=function(p=recordCurrent()){if(p.analysis)return markDataBase(p);const rows=new Map(splitScript(p.script||'').map((s,i)=>[i,{section:i,title:s.name,open:0}]));for(const r of markDataBase(p)){if(!rows.has(r.section))rows.set(r.section,r);else rows.get(r.section).open=r.open}return [...rows.values()].sort((a,b)=>a.section-b.section)};
+const marksAnalyzeBase=Aitraaz.analyze;Aitraaz.analyze=function(text,lang){const a=marksAnalyzeBase(text,lang);a.version='0.18.0';return a};
+const marksFinalPaint=takePaint;takePaint=function(){marksFinalPaint();const marks=project.takeMarks||[];takePanel.querySelector('summary').textContent=takeW().title+' · '+markCW().open+': '+marks.filter(m=>!m.fixed).length+'/'+marks.length};
+const marksFinalHelp=refreshQuality;refreshQuality=function(){marksFinalHelp();if($('takeHelp'))$('takeHelp').textContent=$('takeHelp').textContent.replace('v0.17.0','v0.18.0')};
+Object.assign(Aitraaz.recording,{marks:markCheckData});Aitraaz.takes.refresh=takePaint;refreshQuality();takePaint();
+</script>
