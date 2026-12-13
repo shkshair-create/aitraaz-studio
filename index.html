@@ -823,3 +823,11 @@ const takeTimerMarkTextBase=takeMarksText;takeMarksText=function(p=recordCurrent
 Aitraaz.takes.text=takeMarksText;Aitraaz.recording.marks=markCheckData;
 refreshQuality();takePaint();paintRecording();
 </script>
+<script>
+// Reserve the final mark slot during an explicit measurement; never silently lose it.
+const timerSafeStopBase=takeClockStop;takeClockStop=function(){if(takeClock&&(takeClock.owner.takeMarks||[]).length>=2000){$('tpStatus').textContent=takeW().limit;return null}return timerSafeStopBase()};
+const timerSafeDropBase=takeDrop;takeDrop=function(){if(takeClock&&(project.takeMarks||[]).length>=1999){$('tpStatus').textContent=takeW().limit;return}return timerSafeDropBase()};
+Object.assign(takeTimeWords.roman,{start:'Timer shuru',count:'Nape hue takes'});Object.assign(takeTimeWords.urdu,{start:'ٹائمر شروع',count:'ناپے ہوئے ٹیک'});Object.assign(takeTimeWords.hindi,{start:'टाइमर शुरू',count:'मापे हुए टेक'});
+const timerSummaryPaintBase=takePaint;takePaint=function(){timerSummaryPaintBase();const marks=project.takeMarks||[],ordinary=marks.filter(m=>m.measuredMs===undefined),lang=$('language').value;takePanel.querySelector('summary').textContent=takeW().title+' · '+readTimingNumber(ordinary.filter(m=>!m.fixed).length,lang)+'/'+readTimingNumber(ordinary.length,lang)+' · '+takeTimeW().count+': '+readTimingNumber(marks.length-ordinary.length,lang)};
+Object.assign(Aitraaz.takeTimer,{start:takeClockStart,stop:takeClockStop});Object.assign(Aitraaz.takes,{drop:takeDrop,refresh:takePaint});takePaint();
+</script>
