@@ -554,3 +554,8 @@ const composerAnalyzeBase=analyze;analyze=function(text,lang){const p=composerAn
 Object.assign(window.Aitraaz.comments,{refresh:refreshComments});Object.assign(window.Aitraaz.projects,{parse:parseProject,save:persistProject,serialize:projectJSON});window.Aitraaz.analyze=analyze;
 refreshComments();refreshQuality();persistProject();
 </script>
+<script>
+// Draft imports use the same 4000-character limit as editing and reply memory.
+parseProject=function(text){const p=composerParseBase(text);if((p.comments||[]).some(c=>c.replyDraft!==undefined&&(typeof c.replyDraft!=='string'||c.replyDraft.length>4000)))throw Error('Invalid reply draft (4000 characters maximum)');return p};
+window.Aitraaz.projects.parse=parseProject;
+</script>
