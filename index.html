@@ -773,3 +773,15 @@ const timingFinalQuality=refreshQuality;refreshQuality=function(){timingFinalQua
 // Rebuild the quality summary base so flattened legacy text cannot duplicate totals.
 const timingCleanPaint=paintReadTimings;paintReadTimings=function(){const h=$('qualityHeading'),w=qualityCopy[$('language').value]||qualityCopy.roman;if(h)h.textContent=w.heading+(state?.quality?' · '+state.quality.score+'/100':'');timingCleanPaint()};refreshQuality();
 </script>
+<script>
+// v0.21 manual monotonic stopwatch; completed measurements reuse takeMarks.
+let takeClock=null,takeClockTick=null;
+const takeClockValidBase=validTakeMarks;
+validTakeMarks=function(a){return takeClockValidBase(a)&&(a||[]).every(m=>m.measuredMs===undefined||(Number.isSafeInteger(m.measuredMs)&&m.measuredMs>=0&&m.measuredMs<=Number.MAX_SAFE_INTEGER))};
+function takeClockSeconds(ms){return Math.floor(ms/1000)}
+function takeClockDuration(ms,lang){const n=takeClockSeconds(ms),w=readTimingWords[lang]||readTimingWords.roman;return readTimingNumber(Math.floor(n/60),lang)+' '+w.minute+' '+readTimingNumber(n%60,lang)+' '+w.second}
+function takeClockStart(){if(takeClock||tp.hidden||tpOwner!==project)return false;const anchor=readingCapture();if(!anchor)return false;if((project.takeMarks||[]).length>=2000){$('tpStatus').textContent=takeW().limit;return false}takeClock={owner:project,anchor:clone(anchor),started:performance.now()};return true}
+function takeClockStop(){if(!takeClock)return null;const run=takeClock;takeClock=null;clearInterval(takeClockTick);takeClockTick=null;const marks=run.owner.takeMarks||(run.owner.takeMarks=[]);const m={...run.anchor,id:uid(),note:'',fixed:false,measuredMs:Math.max(0,Math.round(performance.now()-run.started))};if(marks.length>=2000){$('projectStatus').textContent=takeW().limit;return null}marks.push(m);takeSave();takePaint();return m}
+Aitraaz.takeTimer={start:takeClockStart,stop:takeClockStop,get running(){return !!takeClock},duration:takeClockDuration};
+Aitraaz.takes.validate=validTakeMarks;
+</script>
