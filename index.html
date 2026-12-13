@@ -1115,7 +1115,7 @@ function sessionSample(){const s=sessionRun;if(!s||s.done||tp.hidden||s.owner!==
 function sessionFinish(){const s=sessionRun;if(!s||s.done||tp.hidden||s.owner!==project)return null;s.done=true;const lang=s.language,rows=s.rows.map((r,i)=>{const best=(s.owner.takeMarks||[]).filter(m=>m.language===lang&&m.section===i).flatMap(m=>attemptEntries(m).map((e,j)=>({m,e,j}))).find(x=>x.e.best);return {...r,measuredMs:Math.round(r.measuredMs),best:best?bestLabel(best.m,best.e,best.j,lang)+(best.m.text!==s.draft[i].text?' · '+attemptW(lang).snapshot:''):null}});const entry={id:uid(),at:new Date().toISOString(),language:lang,measuredMs:rows.reduce((n,r)=>n+r.measuredMs,0),partial:true,unresolved:(s.owner.takeMarks||[]).filter(m=>m.measuredMs===undefined&&!m.fixed).length,sections:rows};s.owner.readSessions=[...(s.owner.readSessions||[]),entry].slice(-10);const saved=takeSave();if(saved)$('tpStatus').textContent=sessionW(lang).saved;if(typeof sessionPaint==='function')sessionPaint();return clone(entry)}
 const sessionOpenBase=tpOpen;tpOpen=function(){const wasOpen=!tp.hidden;sessionOpenBase();if(wasOpen||tp.hidden)return;const draft=clone(readingDraft);sessionRun={owner:project,language:$('language').value,draft,rows:draft.map((r,i)=>({index:i,title:r.name.slice(0,2000),read:false,measuredMs:0})),last:performance.now(),partial:true,moved:false,done:false};$('tpRead').addEventListener('scroll',sessionSample,{passive:true})};tpButton.onclick=tpOpen;Aitraaz.teleprompter.open=tpOpen;
 const sessionTickBase=tpTick;tpTick=function(now){sessionSample();const playing=tpRun;sessionTickBase(now);if(playing&&!tpRun&&!tp.hidden){sessionSample();sessionFinish()}};
-setInterval(sessionSample,250);
+setInterval(()=>sessionSample(),250);
 const sessionCloseBase=tpClose;tpClose=function(){sessionSample();sessionCloseBase();sessionRun=null};Aitraaz.teleprompter.close=tpClose;
 Aitraaz.sessions={validate:validSessions,get:()=>clone(project.readSessions||[])};
 </script>
@@ -1129,4 +1129,13 @@ const sessionQualityBase=refreshQuality;refreshQuality=function(){sessionQuality
 Object.assign(Aitraaz.sessions,{text:sessionText,clear:sessionClear,refresh:sessionPaint});
 if(library.projects.some(p=>!validSessions(p.readSessions))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
 refreshQuality();takePaint();
+</script>
+
+<script>
+// Conservative timing: never count an interval straddling an unmeasured state or section jump.
+sessionSample=function(){const s=sessionRun;if(!s||s.done||tp.hidden||s.owner!==project)return;const now=performance.now(),active=!document.hidden&&!!(tpRun||takeClock),index=sessionIndex(),dt=now-s.last;s.last=now;const row=s.rows[index];if(!row)return;row.read=true;if(active&&s.lastActive&&s.lastIndex===index&&dt>=0&&dt<1500)row.measuredMs+=dt;s.lastActive=active;s.lastIndex=index;const r=$('tpRead');if(r.scrollTop>1)s.moved=true;if(s.moved&&r.scrollTop>=r.scrollHeight-r.clientHeight-1)sessionFinish()};
+// Final completion snapshot remains independent of later project edits.
+const sessionFinishBase=sessionFinish;sessionFinish=function(){const s=sessionRun;if(s&&!s.done)s.rows.forEach(r=>r.measuredMs=Math.max(0,r.measuredMs));return sessionFinishBase()};
+const sessionDetailBase=sessionPaint;sessionPaint=function(){sessionDetailBase();const lang=$('language').value,entries=[...(project.readSessions||[])].reverse();document.querySelectorAll('#readSessionLog > ol > li').forEach((li,i)=>{const d=document.createElement('details'),sum=document.createElement('summary'),pre=document.createElement('pre');sum.textContent=sessionW(lang).sections;pre.textContent=sessionText(entries[i],lang);pre.style.cssText='white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font:inherit;unicode-bidi:plaintext';d.append(sum,pre);li.append(d)})};Aitraaz.sessions.refresh=sessionPaint;
+sessionPaint();
 </script>
