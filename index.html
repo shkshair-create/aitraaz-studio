@@ -1039,14 +1039,14 @@ function sectionDuplicateApply(index){
  if(!state||state.language!==lang||draft.length!==state.sections.length||draft.some((d,i)=>d.text!==state.sections[i].text))return {ok:false,reason:'stale'};
  const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
  const auto=n=>({roman:'Section ',urdu:'حصہ ',hindi:'खंड '})[lang]+readTimingNumber(n,lang);
- const isAuto=(name,i)=>name==='Section '+(i+1)||name===auto(i+1);
+ const isAuto=(name,i)=>name==='Section '+(i+1)||name===auto(i+1)||name===({roman:'Section ',urdu:'حصہ ',hindi:'खंड '})[lang]+(i+1);
  const parts=state.sections.map((s,i)=>({name:s.name,text:s.text,auto:isAuto(s.name,i)})),original=parts[index];
  parts.splice(index+1,0,{name:original.name+({roman:' (naqal)',urdu:' (نقل)',hindi:' (प्रति)'})[lang],text:original.text,auto:original.auto});
  parts.forEach((s,i)=>{if(s.auto)s.name=auto(i+1)});
  const text=parts.map(s=>'# '+s.name.replace(/[\r\n]/g,' ')+'\n'+s.text).join('\n\n');
  const fresh=analyze(text,lang),next=clone(state);
  if(fresh.sections.length!==parts.length||fresh.sections.some((s,i)=>s.text!==parts[i].text))return {ok:false,reason:'boundary'};
- next.sections.splice(index+1,0,fresh.sections[index+1]);
+ next.sections.splice(index+1,0,fresh.sections[index+1]);next.overall=fresh.overall;
  next.sections.forEach((s,i)=>{s.id=i;s.name=parts[i].name;s.claims.forEach(c=>{c.id=i+'-'+c.id.split('-').pop()})});
  project.history.push(clone(state));project.history[project.history.length-1].sectionSplitUndo={before,after:text,kind:'duplicate'};
  (project.takeMarks||[]).forEach(m=>{if(m.section>index)m.section++});
@@ -1054,4 +1054,19 @@ function sectionDuplicateApply(index){
  $('script').value=text;state=next;render();refreshQuality();persistProject();paintHistory();takePaint();paintRecording();return {ok:true,index:index+1};
 }
 Aitraaz.sectionDuplicate={apply:sectionDuplicateApply,undo:sectionSplitRestore};
+</script>
+<script>
+const duplicateWords={
+roman:{button:'Naqal banayein',done:'Naqal aglay hissay mein ban gayi. Yeh naya hissa abhi parha ya napa nahi gaya: take marks, napa waqt, attempts, source notes aur pinned jawab copy nahi huay.',busy:'Pehle reader band karein aur chalta take timer rok dein; naqal nahi bani.',stale:'Draft ya zubaan badal gayi. Pehle dobara tajziya karein; naqal nahi bani.',undo:'Aakhri section naqal wapas karein',confirm:'Naqal se pehle ka draft aur tamam data bahal karein? Baad ki edits mit jayengi.',help:'Naam ke paas Naqal banayein se wahi matn foran aglay hissay mein aata hai. Apna diya naam (naqal) ke saath, khudkar naam khudkar rehta hai. Naya hissa parha ya napa nahi gaya: take marks, napa waqt, aakhri koshishein, source notes, pinned jawab aur puranay snapshots copy nahi hotay. Parhne ka andaza naye matn se banta hai, measurement nahi. Asal aur baqi hisson ka data mehfooz rehta hai. Analysis history mein undo purana draft aur data bahal karta hai, reload aur project JSON ke baad bhi. Mehfooz reading jagah khud nahi badalti: changed-draft warning par milayein ya reset karein. Reader aur timer pehle band karein. Sab offline.'},
+ urdu:{button:'نقل بنائیں',done:'نقل اگلے حصے میں بن گئی۔ یہ نیا حصہ ابھی پڑھا یا ناپا نہیں گیا: ٹیک نشان، ناپا وقت، کوششیں، حوالے اور پن جواب نقل نہیں ہوئے۔',busy:'پہلے ریڈر بند کریں اور چلتا ٹیک ٹائمر روکیں؛ نقل نہیں بنی۔',stale:'مسودہ یا زبان بدل گئی۔ پہلے دوبارہ تجزیہ کریں؛ نقل نہیں بنی۔',undo:'آخری حصے کی نقل واپس کریں',confirm:'نقل سے پہلے کا مسودہ اور تمام ڈیٹا بحال کریں؟ بعد کی تبدیلیاں مٹ جائیں گی۔',help:'نام کے پاس نقل بنائیں سے وہی متن فوراً اگلے حصے میں آتا ہے۔ اپنا دیا نام (نقل) کے ساتھ، خودکار نام خودکار رہتا ہے۔ نیا حصہ پڑھا یا ناپا نہیں گیا: ٹیک نشان، ناپا وقت، پچھلی کوششیں، حوالے، پن جواب اور پرانے عکس نقل نہیں ہوتے۔ پڑھنے کا اندازہ نئے متن سے بنتا ہے، پیمائش نہیں۔ اصل اور باقی حصوں کا ڈیٹا محفوظ رہتا ہے۔ تجزیے کی تاریخ میں واپسی پرانا مسودہ اور ڈیٹا بحال کرتی ہے، دوبارہ کھولنے اور منصوبے کے JSON کے بعد بھی۔ پڑھنے کی محفوظ جگہ خود نہیں بدلتی: بدلے مسودے کی تنبیہ پر ملائیں یا مٹائیں۔ پہلے ریڈر اور ٹائمر بند کریں۔ سب آف لائن۔'},
+ hindi:{button:'नकल बनाएँ',done:'नकल अगले खंड में बन गई। यह नया खंड अभी पढ़ा या मापा नहीं गया: टेक निशान, मापा समय, प्रयास, स्रोत नोट और पिन जवाब कॉपी नहीं हुए।',busy:'पहले रीडर बंद करें और चलता टेक टाइमर रोकें; नकल नहीं बनी।',stale:'मसौदा या भाषा बदल गई। पहले दोबारा विश्लेषण करें; नकल नहीं बनी।',undo:'आखिरी खंड की नकल वापस करें',confirm:'नकल से पहले का मसौदा और पूरा डेटा लौटाएँ? बाद के बदलाव मिट जाएँगे।',help:'नाम के पास नकल बनाएँ से वही पाठ तुरंत अगले खंड में आता है। अपना दिया नाम (प्रति) के साथ, स्वचालित नाम स्वचालित रहता है। नया खंड पढ़ा या मापा नहीं गया: टेक निशान, मापा समय, पिछले प्रयास, स्रोत नोट, पिन जवाब और पुराने स्नैपशॉट कॉपी नहीं होते। पढ़ने का अनुमान नए पाठ से बनता है, माप नहीं। मूल और बाकी खंडों का डेटा सुरक्षित रहता है। विश्लेषण इतिहास में वापसी पुराना मसौदा और डेटा लौटाती है, दोबारा खोलने और प्रोजेक्ट JSON के बाद भी। पढ़ने की सहेजी जगह खुद नहीं बदलती: बदले मसौदे की चेतावनी पर मिलाएँ या रीसेट करें। पहले रीडर और टाइमर बंद करें। सब ऑफलाइन।'}
+};
+function duplicateW(){return duplicateWords[$('language').value]||duplicateWords.roman}
+function chooseSectionDuplicate(i){const w=duplicateW(),r=sectionDuplicateApply(i);$('notice').textContent=r.ok?w.done:r.reason==='busy'?w.busy:w.stale;if(r.ok)$('name'+r.index)?.focus()}
+function paintSectionDuplicate(){document.querySelectorAll('.section-duplicate').forEach(b=>b.remove());if(!state)return;const w=duplicateW(),lang=$('language').value;state.sections.forEach((s,i)=>{const host=$('name'+s.id);if(!host)return;const b=memoryButton(w.button,()=>chooseSectionDuplicate(i));b.className='section-duplicate';b.dataset.duplicateIndex=i;b.dir=lang==='urdu'?'rtl':'ltr';b.style.cssText='font-size:13px;padding:7px 10px;min-width:44px;min-height:44px;margin-inline:4px;touch-action:manipulation';b.title=w.done;b.setAttribute('aria-label',w.button+' · '+readTimingNumber(i+1,lang)+' · '+s.name);host.after(b)})}
+const duplicateRenderBase=render;render=function(){duplicateRenderBase();paintSectionDuplicate()};
+const duplicateHistoryBase=paintHistory;paintHistory=function(){duplicateHistoryBase();const hit=splitEntry(),b=$('sectionSplitUndo');if(b&&hit?.u.kind==='duplicate'){b.textContent=duplicateW().undo;b.onclick=()=>{if(!confirm(duplicateW().confirm))return;const ok=sectionSplitRestore();$('notice').textContent=ok?duplicateW().undo:splitW().blocked}}};
+const duplicateQualityBase=refreshQuality;refreshQuality=function(){duplicateQualityBase();if(state)state.version='0.27.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.26.0','v0.27.0'));let h=$('sectionDuplicateHelp');if(!h){h=document.createElement('p');h.id='sectionDuplicateHelp';$('sectionReorderHelp').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.27.0 · '+duplicateW().help;paintSectionDuplicate()};
+const duplicateAnalyzeBase=analyze;analyze=function(text,lang){const a=duplicateAnalyzeBase(text,lang);a.version='0.27.0';return a};Aitraaz.analyze=analyze;
+$('language').addEventListener('change',()=>{refreshQuality();paintHistory()});Object.assign(Aitraaz.sectionDuplicate,{choose:chooseSectionDuplicate});refreshQuality();paintHistory();
 </script>
