@@ -952,3 +952,16 @@ mergeWords.urdu.help+=' دوبارہ ملانے پر اصل اور درمیان�
 mergeWords.hindi.help+=' फिर मिलाने पर मूल और बीच के संपादित स्नैपशॉट रहते हैं। मिले खंड को बाँटें तो ये स्नैपशॉट पहले हिस्से पर रहते हैं, फिर बाँटे नहीं जाते।';
 refreshQuality();
 </script>
+<script>
+// v0.25: bounded attempts travel with original take records and undo snapshots.
+function attemptKey(m){return JSON.stringify([m.section,m.language,m.text])}
+function attemptNormalize(p=project){const groups=new Map();(p.takeMarks||[]).filter(m=>m.measuredMs!==undefined).forEach(m=>{const key=m.attemptGroup||attemptKey(m);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)});const drop=new Set();groups.forEach(rows=>{const id=rows[0].attemptGroup||rows[0].id;rows.forEach((m,i)=>{m.attemptGroup=id;if(m.attemptOnly===undefined)m.attemptOnly=i<rows.length-1;if(i<rows.length-5)drop.add(m.id)})});p.takeMarks=(p.takeMarks||[]).filter(m=>!drop.has(m.id))}
+const attemptValidBase=validTakeMarks;validTakeMarks=function(a){return attemptValidBase(a)&&(a||[]).every(m=>(m.attemptOnly===undefined||typeof m.attemptOnly==='boolean')&&(m.attemptGroup===undefined||(typeof m.attemptGroup==='string'&&m.attemptGroup.length<=200))&&(m.attemptSavedAt===undefined||(typeof m.attemptSavedAt==='string'&&m.attemptSavedAt.length<=40&&Number.isFinite(Date.parse(m.attemptSavedAt))))) };
+const attemptStopBase=takeClockStop;takeClockStop=function(){const owner=takeClock?.owner;if(owner)attemptNormalize(owner);const m=attemptStopBase();if(!m)return m;const prior=(owner.takeMarks||[]).filter(x=>x!==m&&x.measuredMs!==undefined&&attemptKey(x)===attemptKey(m));const group=prior[prior.length-1]?.attemptGroup||m.id;prior.forEach(x=>{x.attemptGroup=group;x.attemptOnly=true});m.attemptGroup=group;m.attemptOnly=false;m.attemptSavedAt=new Date().toISOString();attemptNormalize(owner);takeSave();takePaint();paintRecording();return m};
+takeTimeClear=function(id){project.takeMarks=(project.takeMarks||[]).filter(m=>m.id!==id||m.measuredMs===undefined||m.attemptOnly);takeSave();takePaint();paintRecording()};
+function attemptDate(m,lang){if(!m.attemptSavedAt)return lang==='urdu'?'محفوظ کرنے کی تاریخ دستیاب نہیں':lang==='hindi'?'सहेजने की तारीख उपलब्ध नहीं':'Save ki tareekh dastiyab nahi';const d=new Date(m.attemptSavedAt),n=x=>readTimingNumber(x,lang);return n(d.getFullYear())+'-'+n(d.getMonth()+1)+'-'+n(d.getDate())+' '+n(d.getHours())+':'+n(d.getMinutes())+':'+n(d.getSeconds())}
+const attemptLineBase=takeTimeLine;takeTimeLine=function(m,lang=$('language').value){return attemptLineBase(m,lang)+' · '+(m.attemptOnly?(lang==='urdu'?'پچھلی کوشش':lang==='hindi'?'पिछला प्रयास':'Pichli koshish')+' · ':'')+attemptDate(m,lang)};
+const attemptOpenBase=openProject;openProject=function(p){attemptNormalize(p);attemptOpenBase(p)};
+Object.assign(Aitraaz.takeTimer,{stop:takeClockStop,clear:takeTimeClear});Aitraaz.takes.validate=validTakeMarks;
+attemptNormalize();takeSave();takePaint();paintRecording();
+</script>
