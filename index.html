@@ -855,3 +855,12 @@ const longTakeParseBase=parseProject;parseProject=function(text){const p=longTak
 $('language').addEventListener('change',()=>{longTakeLabels();paintLongTakes()});
 Aitraaz.longTakes={limit:longTakeLimit,rows:longTakeRows,refresh:paintLongTakes};longTakeLabels();paintLongTakes();
 </script>
+<script>
+// Checklist and TXT share the current-draft long-take plan.
+function longTakeLines(p=recordCurrent()){const lang=p.language,w=longTakeW(lang),sections=readTimingDraft(p),rows=longTakeRows(sections,p).filter(r=>r.flagged);return [w.title+' · '+w.setting+': '+readTimingNumber(longTakeLimit(p),lang),w.help,...(rows.length?rows.map(r=>readTimingNumber(r.index+1,lang)+' · '+sections[r.index].name+' — '+readTimingLabel(r,lang)+' — '+w.note):[w.none])]}
+const longTakeRecordTextBase=recordingText;recordingText=function(p=recordCurrent()){return longTakeRecordTextBase(p)+String.fromCharCode(10,10)+longTakeLines(p).join(String.fromCharCode(10))};
+const longTakeRecordPaintBase=paintRecording;paintRecording=function(){longTakeRecordPaintBase();$('recordingLongTakes')?.remove();const p=recordCurrent(),e=document.createElement('small');e.id='recordingLongTakes';e.dir=p.language==='urdu'?'rtl':'ltr';e.style.cssText='display:block;white-space:pre-line;word-break:normal;overflow-wrap:normal;hyphens:none;unicode-bidi:plaintext;margin-block:8px';e.textContent=longTakeLines(p).join(String.fromCharCode(10));recordPanel.querySelector('summary').after(e)};
+const longTakeQualityBase=refreshQuality;refreshQuality=function(){longTakeQualityBase();if(state)state.version='0.22.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replace(/v0[.]21[.]0/g,'v0.22.0'));let h=$('longTakeHelp');if(!h){h=document.createElement('p');h.id='longTakeHelp';$('takeTimerHelp').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.style.cssText='word-break:normal;overflow-wrap:normal;hyphens:none';h.textContent='v0.22.0 · '+longTakeW().title+' — '+longTakeW().help;longTakeLabels();paintLongTakes()};
+const longTakeAnalyzeBase=analyze;analyze=function(text,lang){const a=longTakeAnalyzeBase(text,lang);a.version='0.22.0';return a};Aitraaz.analyze=analyze;
+Object.assign(Aitraaz.recording,{text:recordingText,refresh:paintRecording});Object.assign(Aitraaz.longTakes,{lines:longTakeLines});refreshQuality();paintRecording();
+</script>
