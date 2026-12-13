@@ -1070,3 +1070,15 @@ const duplicateQualityBase=refreshQuality;refreshQuality=function(){duplicateQua
 const duplicateAnalyzeBase=analyze;analyze=function(text,lang){const a=duplicateAnalyzeBase(text,lang);a.version='0.27.0';return a};Aitraaz.analyze=analyze;
 $('language').addEventListener('change',()=>{refreshQuality();paintHistory()});Object.assign(Aitraaz.sectionDuplicate,{choose:chooseSectionDuplicate});refreshQuality();paintHistory();
 </script>
+<script>
+// v0.28: best belongs to a retained attempt, never to its section or a future take.
+const bestValidBase=validTakeMarks;
+validTakeMarks=function(marks){if(!Array.isArray(marks))return bestValidBase(marks);const clean=clone(marks);clean.forEach(m=>(m.attempts||[]).forEach(e=>delete e.best));return bestValidBase(clean)&&marks.every(m=>!m.attempts||m.attempts.every(e=>e.best===undefined||typeof e.best==='boolean'))&&[...new Set(marks.map(m=>JSON.stringify([m.section,m.language])))].every(key=>marks.filter(m=>JSON.stringify([m.section,m.language])===key).flatMap(m=>m.attempts||[]).filter(e=>e.best).length<=1)};
+function bestTakeToggle(id,index){const m=(project.takeMarks||[]).find(m=>m.id===id&&m.measuredMs!==undefined);if(!m||!Number.isInteger(index)||index<0||index>=attemptEntries(m).length||!state)return false;
+ const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
+ m.attempts=clone(attemptEntries(m));const on=!m.attempts[index].best;
+ (project.takeMarks||[]).filter(x=>x.section===m.section&&x.language===m.language).forEach(x=>(x.attempts||[]).forEach(e=>delete e.best));if(on)m.attempts[index].best=true;
+ project.history.push(clone(state));project.history[project.history.length-1].sectionSplitUndo={before,after:before.script,kind:'bestTake'};if(project.history.length>30)project.history.shift();takeSave();persistProject();paintHistory();takePaint();paintRecording();takeTimeSections();return true;
+}
+Aitraaz.bestTake={toggle:bestTakeToggle};
+</script>
