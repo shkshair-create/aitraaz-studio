@@ -994,3 +994,23 @@ const compactPaintBase=takePaint;takePaint=function(){compactPaintBase();const s
 Object.assign(Aitraaz.takeTimer,{stop:takeClockStop,clear:takeTimeClear});Aitraaz.takes.validate=validTakeMarks;Aitraaz.takes.refresh=takePaint;
 attemptNormalize();takeSave();takePaint();paintRecording();
 </script>
+
+<script>
+// Section order changes identity indices only; original payloads and snapshots stay intact.
+function sectionReorderApply(index,direction){
+ const draft=splitScript($('script').value),lang=$('language').value,to=index+direction;
+ if(!Number.isInteger(index)||![-1,1].includes(direction)||index<0||to<0||index>=draft.length||to>=draft.length)return {ok:false,reason:'boundary'};
+ if(!tp.hidden||takeClock)return {ok:false,reason:'busy'};
+ if(!state||state.language!==lang||draft.length!==state.sections.length||draft.some((d,i)=>d.text!==state.sections[i].text))return {ok:false,reason:'stale'};
+ const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
+ const next=clone(state);[next.sections[index],next.sections[to]]=[next.sections[to],next.sections[index]];
+ next.sections.forEach((s,i)=>{s.id=i;s.claims.forEach(c=>{c.id=i+'-'+c.id.split('-').pop()})});
+ const text=next.sections.map(s=>'# '+s.name.replace(/[\r\n]/g,' ')+'\n'+s.text).join('\n\n'),parsed=splitScript(text);
+ if(parsed.length!==next.sections.length||parsed.some((s,i)=>s.text!==next.sections[i].text))return {ok:false,reason:'boundary'};
+ project.history.push(clone(state));project.history[project.history.length-1].sectionSplitUndo={before,after:text,kind:'reorder'};
+ (project.takeMarks||[]).forEach(m=>{if(m.section===index)m.section=to;else if(m.section===to)m.section=index});
+ // Keep the saved reading index/hash unchanged: existing changed-draft UI must warn, not silently relocate it.
+ $('script').value=text;state=next;render();refreshQuality();persistProject();paintHistory();takePaint();paintRecording();return {ok:true,index:to};
+}
+Aitraaz.sectionReorder={apply:sectionReorderApply,undo:sectionSplitRestore};
+</script>
