@@ -908,3 +908,23 @@ const splitAnalyzeBase=analyze;analyze=function(text,lang){const a=splitAnalyzeB
 Object.assign(Aitraaz.sectionSplit,{apply:sectionSplitApply,undo:sectionSplitRestore,choose:chooseSectionSplit});
 $('language').addEventListener('change',()=>{paintSectionSplits();paintHistory()});refreshQuality();paintHistory();
 </script>
+
+<script>
+// v0.24 adjacent merge: retain original records as snapshots, never invent a combined take.
+function sectionMergeApply(index){
+ const draft=splitScript($('script').value),lang=$('language').value;
+ if(!Number.isInteger(index)||index<0||index+1>=draft.length)return {ok:false,reason:'adjacent'};
+ if(!state||state.language!==lang||draft.length!==state.sections.length||draft.some((d,i)=>d.text!==state.sections[i].text))return {ok:false,reason:'stale'};
+ const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
+ const parts=draft.map((d,i)=>({name:state.sections[i].name,text:d.text}));
+ parts.splice(index,2,{name:state.sections[index].name,text:draft[index].text.trim()+' '+draft[index+1].text.trim()});
+ const text=parts.map(d=>'# '+d.name.replace(/[\r\n]/g,' ')+'\n'+d.text).join('\n\n'),next=analyze(text,lang);
+ if(next.sections.length!==parts.length||next.sections.some((d,i)=>d.text!==parts[i].text))return {ok:false,reason:'boundary'};
+ next.sections.forEach((d,i)=>{d.name=parts[i].name;const old=state.sections[i<=index?i:i+1];if(i===index){d.mergeSnapshots=[state.sections[index],state.sections[index+1]].flatMap(s=>s.mergeSnapshots?clone(s.mergeSnapshots):[clone(s)]);return}d.claims=clone(old.claims).map(c=>({...c,id:i+'-'+c.id.split('-').pop()}));d.objections=clone(old.objections);if(old.mergeSnapshots)d.mergeSnapshots=clone(old.mergeSnapshots)});
+ project.history.push(clone(state));project.history[project.history.length-1].sectionSplitUndo={before,after:text,kind:'merge'};
+ (project.takeMarks||[]).forEach(m=>{if(m.section===index+1)m.section=index;else if(m.section>index+1)m.section--});
+ if(project.readingPosition){if(project.readingPosition.section===index+1)project.readingPosition.section=index;else if(project.readingPosition.section>index+1)project.readingPosition.section--}
+ $('script').value=text;state=next;render();refreshQuality();persistProject();paintHistory();takePaint();paintRecording();return {ok:true,index};
+}
+Aitraaz.sectionMerge={apply:sectionMergeApply,undo:sectionSplitRestore};
+</script>
