@@ -769,3 +769,7 @@ refreshQuality();paintRecording();
 // Legacy version-label refreshes flatten summary children: restore the total last.
 const timingFinalQuality=refreshQuality;refreshQuality=function(){timingFinalQuality();paintReadTimings()};refreshQuality();
 </script>
+<script>
+// Rebuild the quality summary base so flattened legacy text cannot duplicate totals.
+const timingCleanPaint=paintReadTimings;paintReadTimings=function(){const h=$('qualityHeading'),w=qualityCopy[$('language').value]||qualityCopy.roman;if(h)h.textContent=w.heading+(state?.quality?' · '+state.quality.score+'/100':'');timingCleanPaint()};refreshQuality();
+</script>
