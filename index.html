@@ -427,8 +427,7 @@ hindi:{notes:'स्रोत नोट',title:'छोटा शीर्षक 
 function sourceW(){return sourceWords[$('language').value]||sourceWords.roman}
 function claimNotes(c){if(!Array.isArray(c.sources))c.sources=(c.source||'').trim()?[{title:c.source.trim(),reference:'',confidence:''}]:[];return c.sources}
 function claimCovered(c){return claimNotes(c).some(n=>n.title.trim())}
-function syncClaim(c){c.source=claimNotes(c).map(n=>[n.title,n.reference,n.confidence].filter(Boolean).join(' — ')).join('
-');c.sourceWritten=claimCovered(c)}
+function syncClaim(c){c.source=claimNotes(c).map(n=>[n.title,n.reference,n.confidence].filter(Boolean).join(' — ')).join(String.fromCharCode(10));c.sourceWritten=claimCovered(c)}
 const sourcesValidAnalysis=validAnalysis;validAnalysis=function(a){return sourcesValidAnalysis(a)&&a.sections.every(s=>s.claims.every(c=>c.sources===undefined||(Array.isArray(c.sources)&&c.sources.every(n=>n&&typeof n.title==='string'&&!!n.title.trim()&&n.title.length<=500&&typeof n.reference==='string'&&n.reference.length<=2000&&['','strong','moderate','weak'].includes(n.confidence)))))};
 const sourcesReconcile=reconcile;
 // Preserve notes only from the section matched by the existing reconciliation policy.
