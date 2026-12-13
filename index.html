@@ -723,3 +723,9 @@ const readingHelpBase=refreshQuality;refreshQuality=function(){readingHelpBase()
 const readingAnalyzeBase=Aitraaz.analyze;Aitraaz.analyze=function(text,lang){const a=readingAnalyzeBase(text,lang);a.version='0.19.0';return a};
 $('language').addEventListener('change',()=>{takePaint();refreshQuality()});refreshQuality();takePaint();
 </script>
+<script>
+// A newly inserted paragraph renumbers untitled sections: prefer unchanged text before index fallback.
+readingJump=function(m){if(!m||tp.hidden)return;const r=$('tpRead'),sections=[...r.querySelectorAll('section')];let index=m.section;if(readingDraft[index]?.text!==m.text||readingDraft[index]?.name!==m.title){let found=readingDraft.findIndex(s=>s.text===m.text&&s.name===m.title);if(found<0)found=readingDraft.findIndex(s=>s.text===m.text);if(found>=0)index=found}const target=sections[Math.min(index,sections.length-1)];if(target){tpPause();r.scrollTop+=target.getBoundingClientRect().top-r.getBoundingClientRect().top+target.getBoundingClientRect().height*m.position;tpPos=r.scrollTop;readingMoved=true;readingFlush()}if(m.draftHash!==readingHash||m.language!==$('language').value)$('tpStatus').textContent=takeW().changed};Aitraaz.reading.jump=readingJump;
+if(library.projects.some(p=>!validReadingPosition(p.readingPosition))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
+const readingFinalHelp=refreshQuality;refreshQuality=function(){readingFinalHelp();for(const id of ['takeHelp','markChecklistHelp'])if($(id))$(id).textContent=$(id).textContent.replace(/v0[.]18[.]0/g,'v0.19.0')};refreshQuality();
+</script>
