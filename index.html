@@ -1030,3 +1030,28 @@ const reorderQualityBase=refreshQuality;refreshQuality=function(){reorderQuality
 const reorderAnalyzeBase=analyze;analyze=function(text,lang){const a=reorderAnalyzeBase(text,lang);a.version='0.26.0';return a};Aitraaz.analyze=analyze;
 $('language').addEventListener('change',()=>{paintSectionReorder();paintHistory()});Object.assign(Aitraaz.sectionReorder,{choose:chooseSectionReorder});refreshQuality();paintHistory();
 </script>
+<script>
+// Duplicate only draft text and its name; never clone a recorded section payload.
+function sectionDuplicateApply(index){
+ const draft=splitScript($('script').value),lang=$('language').value;
+ if(!Number.isInteger(index)||index<0||index>=draft.length)return {ok:false,reason:'boundary'};
+ if(!tp.hidden||takeClock)return {ok:false,reason:'busy'};
+ if(!state||state.language!==lang||draft.length!==state.sections.length||draft.some((d,i)=>d.text!==state.sections[i].text))return {ok:false,reason:'stale'};
+ const before={script:$('script').value,analysis:clone(state),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null};
+ const auto=n=>({roman:'Section ',urdu:'حصہ ',hindi:'खंड '})[lang]+readTimingNumber(n,lang);
+ const isAuto=(name,i)=>name==='Section '+(i+1)||name===auto(i+1);
+ const parts=state.sections.map((s,i)=>({name:s.name,text:s.text,auto:isAuto(s.name,i)})),original=parts[index];
+ parts.splice(index+1,0,{name:original.name+({roman:' (naqal)',urdu:' (نقل)',hindi:' (प्रति)'})[lang],text:original.text,auto:original.auto});
+ parts.forEach((s,i)=>{if(s.auto)s.name=auto(i+1)});
+ const text=parts.map(s=>'# '+s.name.replace(/[\r\n]/g,' ')+'\n'+s.text).join('\n\n');
+ const fresh=analyze(text,lang),next=clone(state);
+ if(fresh.sections.length!==parts.length||fresh.sections.some((s,i)=>s.text!==parts[i].text))return {ok:false,reason:'boundary'};
+ next.sections.splice(index+1,0,fresh.sections[index+1]);
+ next.sections.forEach((s,i)=>{s.id=i;s.name=parts[i].name;s.claims.forEach(c=>{c.id=i+'-'+c.id.split('-').pop()})});
+ project.history.push(clone(state));project.history[project.history.length-1].sectionSplitUndo={before,after:text,kind:'duplicate'};
+ (project.takeMarks||[]).forEach(m=>{if(m.section>index)m.section++});
+ // Saved reading hash/index deliberately stays unchanged, so changed-draft warnings remain truthful.
+ $('script').value=text;state=next;render();refreshQuality();persistProject();paintHistory();takePaint();paintRecording();return {ok:true,index:index+1};
+}
+Aitraaz.sectionDuplicate={apply:sectionDuplicateApply,undo:sectionSplitRestore};
+</script>
