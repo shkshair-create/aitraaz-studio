@@ -765,3 +765,7 @@ const timingAnalyzeBase=analyze;analyze=function(text,lang){const a=timingAnalyz
 Object.assign(Aitraaz.recording,{text:recordingText,refresh:paintRecording});
 refreshQuality();paintRecording();
 </script>
+<script>
+// Legacy version-label refreshes flatten summary children: restore the total last.
+const timingFinalQuality=refreshQuality;refreshQuality=function(){timingFinalQuality();paintReadTimings()};refreshQuality();
+</script>
