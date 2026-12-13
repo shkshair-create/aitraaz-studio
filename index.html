@@ -524,3 +524,10 @@ const seriesAnalyzeBase=analyze;analyze=function(text,lang){const p=seriesAnalyz
 Object.assign(window.Aitraaz.series,{validate:validSeries,text:seriesText,themes:seriesThemes,refresh:paintSeries,exportLibrary:seriesLibraryJSON,parseLibrary:parseSeriesLibrary,importLibrary:importSeriesLibrary});Object.assign(window.Aitraaz.projects,{serialize:projectJSON,parse:parseProject,save:persistProject});window.Aitraaz.analyze=analyze;
 paintSeries();refreshQuality();persistProject();
 </script>
+<script>
+// Count detected objections and real comment matches, not universal rehearsal prompts.
+seriesThemes=function(s){const map=new Map();s.episodes.forEach(ep=>{const p=library.projects.find(p=>p.id===ep.projectId);if(!p)return;const a=p.analysis,keys=new Set((a?.sections||[]).flatMap(section=>section.objections.filter(o=>o.rule||(o.triggers||[]).length).map(o=>o.rule||o.category)));(p.comments||[]).forEach(c=>{const m=matchComment(c.text,a||{language:p.language,sections:[]});if(m.match?.rule)keys.add(m.match.rule)});keys.forEach(key=>{if(!map.has(key))map.set(key,{key,episodes:[]});map.get(key).episodes.push(p.id)})});return [...map.values()].filter(r=>r.episodes.length>=2).sort((a,b)=>b.episodes.length-a.episodes.length||a.key.localeCompare(b.key))};
+const seriesStandaloneImport=importProject;importProject=function(text){const file=JSON.parse(text);if(!seriesStandaloneImport(text))return false;if(Array.isArray(file.seriesPlans)&&file.seriesPlans.length===0){library.series.forEach(s=>s.episodes=s.episodes.filter(e=>e.projectId!==file.project.id));seriesSave()}return true};
+if(!validSeries(library.series))storageBlocked=true;
+window.Aitraaz.series.themes=seriesThemes;paintSeries();persistProject();
+</script>
