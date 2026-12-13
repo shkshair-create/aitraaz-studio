@@ -729,3 +729,12 @@ readingJump=function(m){if(!m||tp.hidden)return;const r=$('tpRead'),sections=[..
 if(library.projects.some(p=>!validReadingPosition(p.readingPosition))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
 const readingFinalHelp=refreshQuality;refreshQuality=function(){readingFinalHelp();for(const id of ['takeHelp','markChecklistHelp'])if($(id))$(id).textContent=$(id).textContent.replace(/v0[.]18[.]0/g,'v0.19.0')};refreshQuality();
 </script>
+
+<script>
+// Read estimates share script-quality tokenization and its 130 WPM baseline.
+const readTimingWords={roman:{estimate:'Andazati parhne ka waqt',total:'Kul andazati waqt',empty:'Khali section — waqt ka andaza nahi',minute:'min',second:'sec',note:'Sirf alfaaz ki ginti par 130 alfaaz/min ka andaza; asal parhne ki raftaar, teleprompter px/s, saans ya take ke mayar ka dawa nahi. Live pace track nahi hoti.'},urdu:{estimate:'پڑھنے کا اندازاً وقت',total:'کل اندازاً وقت',empty:'خالی حصہ — وقت کا اندازہ نہیں',minute:'منٹ',second:'سیکنڈ',note:'صرف الفاظ کی گنتی پر ۱۳۰ الفاظ فی منٹ کا اندازہ؛ اصل پڑھنے کی رفتار، ٹیلی پرامپٹر پکسل فی سیکنڈ، سانس یا ٹیک کے معیار کا دعویٰ نہیں۔ براہ راست رفتار ناپی نہیں جاتی۔'},hindi:{estimate:'पढ़ने का अनुमानित समय',total:'कुल अनुमानित समय',empty:'खाली खंड — समय का अनुमान नहीं',minute:'मिनट',second:'सेकंड',note:'केवल शब्द गिनती पर 130 शब्द/मिनट का अनुमान; वास्तविक पढ़ने की गति, टेलीप्रॉम्प्टर पिक्सल/सेकंड, साँस या टेक की गुणवत्ता का दावा नहीं। लाइव गति नहीं मापी जाती।'}};
+function readTiming(sections){const q=scriptQuality(sections,130);return {rows:q.pacing,total:Math.round(q.pacing.reduce((n,r)=>n+r.words,0)/q.wpm*60)}}
+function readTimingNumber(n,lang){return String(n).replace(/[0-9]/g,d=>(lang==='urdu'?'۰۱۲۳۴۵۶۷۸۹':lang==='hindi'?'०१२३४५६७८९':'0123456789')[Number(d)])}
+function readTimingLabel(row,lang,total=false){const w=readTimingWords[lang]||readTimingWords.roman;if(!row.words)return w.empty;return (total?w.total:w.estimate)+' · '+readTimingNumber(Math.floor(row.seconds/60),lang)+' '+w.minute+' '+readTimingNumber(row.seconds%60,lang)+' '+w.second+' · '+readTimingNumber(130,lang)+' '+(lang==='urdu'?'الفاظ/منٹ':lang==='hindi'?'शब्द/मिनट':'alfaaz/min')}
+Aitraaz.readTimings={estimate:readTiming,label:readTimingLabel};
+</script>
