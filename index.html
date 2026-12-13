@@ -810,3 +810,16 @@ const takeTimeQualityBase=refreshQuality;refreshQuality=function(){takeTimeQuali
 const takeTimeAnalyzeBase=analyze;analyze=function(text,lang){const a=takeTimeAnalyzeBase(text,lang);a.version='0.21.0';return a};Aitraaz.analyze=analyze;
 refreshQuality();takePaint();
 </script>
+<script>
+// Keep export hooks and old mark Help consistent with the new manual stopwatch.
+Aitraaz.takes.text=takeMarksText;
+takeWords.roman.help=takeWords.roman.help.replace('audio, timing ya take quality record / detect nahi hoti.','audio ya take quality record / detect nahi hoti. Waqt sirf alag Take timer se aap khud naap sakte hain.');
+takeWords.urdu.help=takeWords.urdu.help.replace('آڈیو، وقت یا ٹیک کے معیار کی ریکارڈنگ یا شناخت نہیں ہوتی۔','آڈیو یا ٹیک کے معیار کی ریکارڈنگ یا شناخت نہیں ہوتی۔ وقت صرف الگ ٹیک ٹائمر سے آپ خود ناپ سکتے ہیں۔');
+takeWords.hindi.help=takeWords.hindi.help.replace('ऑडियो, समय या टेक की गुणवत्ता रिकॉर्ड या पहचानी नहीं जाती।','ऑडियो या टेक की गुणवत्ता रिकॉर्ड या पहचानी नहीं जाती। समय केवल अलग टेक टाइमर से आप खुद माप सकते हैं।');
+// Measurements are informational marks, not unresolved correction tasks.
+const takeTimerCountsBase=markCheckData;markCheckData=function(p=recordCurrent()){return takeTimerCountsBase({...p,takeMarks:(p.takeMarks||[]).filter(m=>m.measuredMs===undefined)})};
+const takeTimerRecordCountsBase=recordCounts;recordCounts=function(p=recordCurrent()){return takeTimerRecordCountsBase({...p,takeMarks:(p.takeMarks||[]).filter(m=>m.measuredMs===undefined)})};
+const takeTimerMarkTextBase=takeMarksText;takeMarksText=function(p=recordCurrent()){return takeTimerMarkTextBase({...p,takeMarks:(p.takeMarks||[]).filter(m=>m.measuredMs===undefined)})+String.fromCharCode(10,10)+(p.takeMarks||[]).filter(m=>m.measuredMs!==undefined).map((m,i)=>readTimingNumber(i+1,p.language)+'. '+markEW(p).section+' '+readTimingNumber(m.section+1,p.language)+' · '+m.title+' — '+takeTimeLine(m,p.language)).join(String.fromCharCode(10))};
+Aitraaz.takes.text=takeMarksText;Aitraaz.recording.marks=markCheckData;
+refreshQuality();takePaint();paintRecording();
+</script>
