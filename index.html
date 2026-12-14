@@ -1199,3 +1199,16 @@ hardWordsCopy.urdu.help+=' لفظ کے اندر اپاسٹرافی یا ہائف
 hardWordsCopy.hindi.help+=' शब्द के अंदर अपॉस्ट्रॉफी या हाइफ़न हो तो पूरा संयुक्त शब्द चुनें; टुकड़ा नहीं।';
 Aitraaz.hardWords.tokens=hardTokens;refreshQuality();takePaint();
 </script>
+<script>
+// v0.31: rehearsal state is project data, never read-through evidence.
+function drillSorted(){return (project.hardSorted||[]).filter(w=>(project.hardWords||[]).includes(w))}
+function drillValid(p){return hardValid(p.hardSorted)&&(!p.hardSorted||p.hardSorted.every(w=>(p.hardWords||[]).includes(w)))}
+const drillParseBase=parseProject;parseProject=function(text){const p=drillParseBase(text);if(!drillValid(p)||!p.history.every(h=>!h.sectionSplitUndo||drillValid(h.sectionSplitUndo.before)))throw Error('Invalid drill state');return p};Aitraaz.projects.parse=parseProject;
+const drillChangeBase=hardChange;hardChange=function(next){const sorted=clone(drillSorted());const ok=drillChangeBase(next);if(ok){project.history[project.history.length-1].sectionSplitUndo.before.hardSorted=sorted;project.hardSorted=sorted.filter(w=>next.includes(w));persistProject();hardPaint()}return ok};
+function drillSet(word,sorted=true){if(!(project.hardWords||[]).includes(word))return false;const before=drillSorted();if(before.includes(word)===sorted)return true;if(!hardChange(project.hardWords))return false;project.hardSorted=sorted?[...before,word]:before.filter(w=>w!==word);persistProject();hardPaint();return true}
+const drillRestoreBase=sectionSplitRestore;sectionSplitRestore=function(){const hit=splitEntry(),sorted=clone(hit?.u.before.hardSorted||[]);const ok=drillRestoreBase();if(ok){project.hardSorted=sorted.filter(w=>(project.hardWords||[]).includes(w));persistProject();hardPaint()}return ok};
+Aitraaz.sectionSplit.undo=sectionSplitRestore;Aitraaz.sectionMerge.undo=sectionSplitRestore;Aitraaz.sectionReorder.undo=sectionSplitRestore;Aitraaz.sectionDuplicate.undo=sectionSplitRestore;Aitraaz.hardWords.undo=sectionSplitRestore;
+function drillContext(word){const text=$('script').value,hit=hardTokens(text).find(t=>t.word===word);if(!hit)return '';let start=hit.start,end=hit.end;const boundary=c=>/[.!?۔؟।\n]/u.test(c);while(start>0&&!boundary(text[start-1]))start--;while(end<text.length&&!boundary(text[end]))end++;if(end<text.length)end++;return text.slice(start,end).trim()}
+let drillRun=null;
+Object.assign(Aitraaz.hardWords,{sorted:drillSorted,setSorted:drillSet,context:drillContext});
+</script>
