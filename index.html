@@ -1257,3 +1257,10 @@ const redrillPaintBase=hardPaint;hardPaint=function(){redrillPaintBase();const r
 const redrillQualityBase=refreshQuality;refreshQuality=function(){redrillQualityBase();if(state)state.version='0.32.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.31.0','v0.32.0'));let h=$('hardRedrillHelp');if(!h){h=document.createElement('p');h.id='hardRedrillHelp';$('hardDrillHelp').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.32.0 · '+redrillW().help};
 const redrillAnalyzeBase=analyze;analyze=function(text,lang){const a=redrillAnalyzeBase(text,lang);a.version='0.32.0';return a};Aitraaz.analyze=analyze;Object.assign(Aitraaz.hardWords,{refresh:hardPaint});refreshQuality();hardPaint();
 </script>
+<script>
+// Reject incomplete activity imports rather than failing later in the list.
+const redrillValidBase=redrillValid;redrillValid=function(p){return redrillValidBase(p)&&(p.hardDrillActivity===undefined||Array.isArray(p.hardDrillActivity.missed))};
+redrillCopy.urdu.again='چھوڑے الفاظ کی دوبارہ مشق';
+if(library.projects.some(p=>!redrillValid(p))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
+hardPaint();
+</script>
