@@ -1326,3 +1326,11 @@ function duplicateLibraryProject(id){const w=projectCopyW35();if(library.project
 function paintProjectCopies(){let box=$('projectCopies');if(!box){box=document.createElement('div');box.id='projectCopies';$('projectList').after(box)}box.textContent='';box.dir=$('language').value==='urdu'?'rtl':'ltr';library.projects.forEach(p=>{const row=document.createElement('div'),name=document.createElement('bdi'),b=document.createElement('button');name.textContent=p.name;b.type='button';b.textContent=projectCopyW35().button;b.setAttribute('aria-label',projectCopyW35().button+' — '+p.name);b.onclick=()=>duplicateLibraryProject(p.id);row.append(name,b);box.append(row)});$('duplicateProject').textContent=projectCopyW35().button;$('duplicateProject').onclick=()=>duplicateLibraryProject(project.id)}
 const copiesPaintBase=paintLibrary;paintLibrary=function(){copiesPaintBase();paintProjectCopies()};$('language').addEventListener('change',paintProjectCopies);Object.assign(Aitraaz.projects,{duplicate:duplicateLibraryProject,copy:projectCopy});paintProjectCopies();
 </script>
+
+<script>
+// v0.35: project duplication is independent of analysis undo and active drill runs.
+const copyNameBase35=projectCopy;projectCopy=function(source){const p=copyNameBase35(source),suffix=projectCopyW35().copy;p.name=source.name.slice(0,200-suffix.length)+suffix;return p};Aitraaz.projects.copy=projectCopy;
+const copyHelpBase35=refreshQuality;refreshQuality=function(){copyHelpBase35();if(state)state.version='0.35.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.34.0','v0.35.0'));let h=$('projectCopyHelp35');if(!h){h=document.createElement('p');h.id='projectCopyHelp35';$('hardFocusHelp').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.35.0 · '+projectCopyW35().help};
+const copyAnalyzeBase35=analyze;analyze=function(text,lang){const a=copyAnalyzeBase35(text,lang);a.version='0.35.0';return a};Aitraaz.analyze=analyze;
+$('language').addEventListener('change',refreshQuality);refreshQuality();paintProjectCopies();
+</script>
