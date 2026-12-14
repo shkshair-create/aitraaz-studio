@@ -1352,3 +1352,8 @@ paintProjectCopies=function(){let box=$('projectCopies');if(!box){box=document.c
 paintLibrary=function(){const select=$('projectList'),rows=libraryVisible36(),fragment=document.createDocumentFragment();rows.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;fragment.append(o)});select.replaceChildren(fragment);select.value=project.id;select.disabled=!rows.length;select.dir='auto';$('libraryEmpty36').hidden=rows.length>0;$('libraryEmpty36').textContent=rows.length?'':libraryW36().empty;$('projectName').value=project.name;paintHistory();paintProjectCopies()};
 $('librarySearch36').addEventListener('input',e=>{libraryView36.query=e.target.value;paintLibrary()});$('librarySort36').addEventListener('change',e=>{libraryView36.sort=e.target.value;paintLibrary()});$('language').addEventListener('change',()=>{paintLibraryTools36();paintLibrary()});paintLibraryTools36();paintLibrary();
 </script>
+<script>
+// v0.36.0: localized library guidance, no schema or storage migration.
+const libraryQualityBase36=refreshQuality;refreshQuality=function(){libraryQualityBase36();if(state)state.version='0.36.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.35.0','v0.36.0'));let h=$('libraryHelp36');if(!h){h=document.createElement('p');h.id='libraryHelp36';$('projectCopyHelp35').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.36.0 · '+libraryW36().search+' · '+libraryW36().note};
+const libraryAnalyzeBase36=analyze;analyze=function(text,lang){const a=libraryAnalyzeBase36(text,lang);a.version='0.36.0';return a};Aitraaz.analyze=analyze;$('language').addEventListener('change',refreshQuality);refreshQuality();
+</script>
