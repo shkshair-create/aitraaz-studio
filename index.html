@@ -1191,3 +1191,11 @@ hardText=function(){const w=hardW(),lang=$('language').value;return [w.title,pro
 const hardLocationPaint=hardPaint;hardPaint=function(){hardLocationPaint();const w=hardW(),lang=$('language').value,rows=hardRows();Array.from($('hardWordsList').querySelectorAll('li')).forEach((li,i)=>{const r=rows[i];li.querySelector('span').textContent=' · '+w.count+': '+readTimingNumber(r.count,lang)+' · '+hardLocation(r,w,lang)})};
 Object.assign(Aitraaz.hardWords,{rows:hardRows,text:hardText,refresh:hardPaint});refreshQuality();takePaint();
 </script>
+<script>
+// Keep internal apostrophes and hyphenated compounds intact, too.
+hardTokens=function(text){return Array.from(String(text).matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*(?:['’\-][\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*)*/gu),m=>({word:m[0],start:m.index,end:m.index+m[0].length}))};
+hardWordsCopy.roman.help+=' Lafz ke andar apostrophe ya hyphen ho to poora murakkab lafz chunein; tukra nahi.';
+hardWordsCopy.urdu.help+=' لفظ کے اندر اپاسٹرافی یا ہائفن ہو تو پورا مرکب لفظ منتخب کریں؛ ٹکڑا نہیں۔';
+hardWordsCopy.hindi.help+=' शब्द के अंदर अपॉस्ट्रॉफी या हाइफ़न हो तो पूरा संयुक्त शब्द चुनें; टुकड़ा नहीं।';
+Aitraaz.hardWords.tokens=hardTokens;refreshQuality();takePaint();
+</script>
