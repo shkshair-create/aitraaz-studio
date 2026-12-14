@@ -1139,3 +1139,17 @@ const sessionFinishBase=sessionFinish;sessionFinish=function(){const s=sessionRu
 const sessionDetailBase=sessionPaint;sessionPaint=function(){sessionDetailBase();const lang=$('language').value,entries=[...(project.readSessions||[])].reverse();document.querySelectorAll('#readSessionLog > ol > li').forEach((li,i)=>{const d=document.createElement('details'),sum=document.createElement('summary'),pre=document.createElement('pre');sum.textContent=sessionW(lang).sections;pre.textContent=sessionText(entries[i],lang);pre.style.cssText='white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font:inherit;unicode-bidi:plaintext';d.append(sum,pre);li.append(d)})};Aitraaz.sessions.refresh=sessionPaint;
 sessionPaint();
 </script>
+<script>
+// v0.30: exact spelling, Unicode whole-word practice; no speech/AI claims.
+function hardTokens(text){return Array.from(String(text).matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*/gu),m=>({word:m[0],start:m.index,end:m.index+m[0].length}))}
+function hardValid(a){return a===undefined||Array.isArray(a)&&a.length<=500&&new Set(a).size===a.length&&a.every(w=>typeof w==='string'&&w.length<=160&&hardTokens(w).length===1&&hardTokens(w)[0].word===w)}
+const hardParseBase=parseProject;parseProject=function(text){const p=hardParseBase(text);if(!hardValid(p.hardWords)||!p.history.every(h=>!h.sectionSplitUndo||hardValid(h.sectionSplitUndo.before.hardWords)))throw Error('Invalid hard words');return p};Aitraaz.projects.parse=parseProject;
+function hardRows(){const sections=splitScript($('script').value);return (project.hardWords||[]).map(word=>{let count=0,first=-1;sections.forEach((s,i)=>{const n=hardTokens(s.text).filter(t=>t.word===word).length;count+=n;if(n&&first<0)first=i});return {word,count,first}})}
+function hardChange(next){if(!hardValid(next))return false;const before={script:$('script').value,analysis:clone(state||analyze($('script').value,$('language').value)),marks:clone(project.takeMarks||[]),reading:project.readingPosition?clone(project.readingPosition):null,hardWords:clone(project.hardWords||[])};project.history.push(clone(before.analysis));project.history[project.history.length-1].sectionSplitUndo={before,after:before.script,kind:'hardWords'};if(project.history.length>30)project.history.shift();project.hardWords=clone(next);persistProject();paintHistory();if(typeof hardPaint==='function')hardPaint();return true}
+function hardAdd(word){if(!hardValid([word]))return 'invalid';const list=project.hardWords||[];if(list.includes(word))return 'duplicate';if(list.length>=500)return 'limit';hardChange([...list,word]);return 'added'}
+function hardRemove(word){const list=project.hardWords||[];if(!list.includes(word))return false;return hardChange(list.filter(w=>w!==word))}
+const hardRestoreBase=sectionSplitRestore;sectionSplitRestore=function(){const hit=splitEntry();const words=hit?.u.before.hardWords;const ok=hardRestoreBase();if(ok&&words!==undefined){project.hardWords=clone(words);persistProject();if(typeof hardPaint==='function')hardPaint()}return ok};
+Aitraaz.sectionSplit.undo=sectionSplitRestore;Aitraaz.sectionMerge.undo=sectionSplitRestore;Aitraaz.sectionReorder.undo=sectionSplitRestore;Aitraaz.sectionDuplicate.undo=sectionSplitRestore;
+Aitraaz.hardWords={tokens:hardTokens,rows:hardRows,add:hardAdd,remove:hardRemove,validate:hardValid,undo:sectionSplitRestore};
+if(library.projects.some(p=>!hardValid(p.hardWords))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
+</script>
