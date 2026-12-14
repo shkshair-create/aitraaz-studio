@@ -1228,3 +1228,8 @@ const drillTextBase=hardText;hardText=function(){return drillTextBase()+String.f
 const drillQualityBase=refreshQuality;refreshQuality=function(){drillQualityBase();if(state)state.version='0.31.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.30.0','v0.31.0'));let h=$('hardDrillHelp');if(!h){h=document.createElement('p');h.id='hardDrillHelp';$('hardWordsHelp').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.31.0 · '+drillW().help};
 const drillAnalyzeBase=analyze;analyze=function(text,lang){const a=drillAnalyzeBase(text,lang);a.version='0.31.0';return a};Aitraaz.analyze=analyze;Object.assign(Aitraaz.hardWords,{startDrill:drillStart,advanceDrill:drillAdvance,exitDrill:drillFinish,refresh:hardPaint,text:hardText});refreshQuality();hardPaint();paintHistory();
 </script>
+<script>
+// Unrelated analysis/section undo must not reset later rehearsal flags.
+sectionSplitRestore=function(){const hit=splitEntry();const sorted=clone(hit?.u.before.hardWords!==undefined?(hit.u.before.hardSorted||[]):drillSorted());const ok=drillRestoreBase();if(ok){project.hardSorted=sorted.filter(w=>(project.hardWords||[]).includes(w));persistProject();hardPaint()}return ok};
+Aitraaz.sectionSplit.undo=sectionSplitRestore;Aitraaz.sectionMerge.undo=sectionSplitRestore;Aitraaz.sectionReorder.undo=sectionSplitRestore;Aitraaz.sectionDuplicate.undo=sectionSplitRestore;Aitraaz.hardWords.undo=sectionSplitRestore;
+</script>
