@@ -1264,3 +1264,13 @@ redrillCopy.urdu.again='چھوڑے الفاظ کی دوبارہ مشق';
 if(library.projects.some(p=>!redrillValid(p))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
 hardPaint();
 </script>
+<script>
+// v0.33: activity counters and immutable completion snapshots; not analysis history.
+function drillStatsData(p=project){const a=redrillData(p);return a.stats||{words:[],total:0,log:[]}}
+function drillStatsValid(p){const s=p.hardDrillActivity?.stats,n=v=>Number.isSafeInteger(v)&&v>=0;return s===undefined||!!(s&&Array.isArray(s.words)&&s.words.length<=5000&&new Set(s.words.map(x=>x.word)).size===s.words.length&&s.words.every(x=>x&&hardValid([x.word])&&n(x.drilled)&&n(x.missed)&&n(x.streak)&&x.missed<=x.drilled&&x.streak<=x.missed)&&n(s.total)&&Array.isArray(s.log)&&s.log.length<=10&&s.log.every(r=>r&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))&&['roman','urdu','hindi'].includes(r.language)&&n(r.drilled)&&n(r.sorted)&&n(r.missed)&&r.sorted+r.missed===r.drilled))}
+const statsValidBase=redrillValid;redrillValid=function(p){return statsValidBase(p)&&drillStatsValid(p)};
+const statsAdvanceBase=drillAdvance;drillAdvance=function(sorted){if(!drillRun)return;const word=drillRun.words[drillRun.index],a=clone(redrillData()),s=clone(drillStatsData());let x=s.words.find(x=>x.word===word);if(!x){x={word,drilled:0,missed:0,streak:0};s.words.push(x)}x.drilled++;if(sorted)x.streak=0;else{x.missed++;x.streak++}if(s.words.length>5000)s.words.shift();a.stats=s;project.hardDrillActivity=a;persistProject();return statsAdvanceBase(sorted)};
+const statsFinishBase=drillFinish;drillFinish=function(){if(!drillRun)return;const r=drillRun,a=clone(redrillData()),s=clone(drillStatsData());s.total++;s.log.push({at:new Date().toISOString(),language:$('language').value,drilled:r.seen,sorted:r.sorted,missed:r.seen-r.sorted});s.log=s.log.slice(-10);a.stats=s;project.hardDrillActivity=a;persistProject();return statsFinishBase()};
+Object.assign(Aitraaz.hardWords,{advanceDrill:drillAdvance,exitDrill:drillFinish,stats:()=>clone(drillStatsData())});
+if(library.projects.some(p=>!redrillValid(p))){storageBlocked=true;$('projectStatus').textContent=takeW().failed}
+</script>
