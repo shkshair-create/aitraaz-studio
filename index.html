@@ -1233,3 +1233,15 @@ const drillAnalyzeBase=analyze;analyze=function(text,lang){const a=drillAnalyzeB
 sectionSplitRestore=function(){const hit=splitEntry();const sorted=clone(hit?.u.before.hardWords!==undefined?(hit.u.before.hardSorted||[]):drillSorted());const ok=drillRestoreBase();if(ok){project.hardSorted=sorted.filter(w=>(project.hardWords||[]).includes(w));persistProject();hardPaint()}return ok};
 Aitraaz.sectionSplit.undo=sectionSplitRestore;Aitraaz.sectionMerge.undo=sectionSplitRestore;Aitraaz.sectionReorder.undo=sectionSplitRestore;Aitraaz.sectionDuplicate.undo=sectionSplitRestore;Aitraaz.hardWords.undo=sectionSplitRestore;
 </script>
+<script>
+// Rehearsal activity is deliberately outside analysis history snapshots.
+function redrillData(p=project){return p.hardDrillActivity||{times:[],missed:[],ran:false}}
+function redrillValid(p){const a=p.hardDrillActivity;return a===undefined||!!(a&&Array.isArray(a.times)&&a.times.length<=5000&&a.times.every(t=>t&&hardValid([t.word])&&typeof t.at==='string'&&Number.isFinite(Date.parse(t.at)))&&hardValid(a.missed)&&typeof a.ran==='boolean')}
+const redrillParseBase=parseProject;parseProject=function(text){const p=redrillParseBase(text);if(!redrillValid(p))throw Error('Invalid drill activity');return p};Aitraaz.projects.parse=parseProject;
+function redrillStamp(word){const a=clone(redrillData());a.times=a.times.filter(t=>t.word!==word);a.times.push({word,at:new Date().toISOString()});if(a.times.length>5000)a.times.shift();project.hardDrillActivity=a;persistProject()}
+const redrillStartBase=drillStart;drillStart=function(){const ok=redrillStartBase();if(ok)drillRun.missed=[];return ok};
+const redrillAdvanceBase=drillAdvance;drillAdvance=function(sorted){if(!drillRun)return;const r=drillRun,word=r.words[r.index];redrillStamp(word);if(!sorted)(r.missed||(r.missed=[])).push(word);return redrillAdvanceBase(sorted)};
+const redrillFinishBase=drillFinish;drillFinish=function(){if(!drillRun)return;const a=clone(redrillData());a.missed=[...new Set(drillRun.missed||[])];a.ran=true;project.hardDrillActivity=a;persistProject();return redrillFinishBase()};
+function redrillStart(){const a=redrillData(),words=a.missed.filter(w=>(project.hardWords||[]).includes(w)&&(drillInclude||!drillSorted().includes(w)));if(!words.length){hardNotice(redrillW().none);return false}drillRun={owner:project,script:$('script').value,words,index:0,seen:0,sorted:0,missed:[]};hardPaint();return true}
+Object.assign(Aitraaz.hardWords,{startDrill:drillStart,advanceDrill:drillAdvance,exitDrill:drillFinish,redrill:redrillStart,activity:()=>clone(redrillData())});
+</script>
