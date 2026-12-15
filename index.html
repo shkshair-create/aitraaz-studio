@@ -1357,3 +1357,16 @@ $('librarySearch36').addEventListener('input',e=>{libraryView36.query=e.target.v
 const libraryQualityBase36=refreshQuality;refreshQuality=function(){libraryQualityBase36();if(state)state.version='0.36.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.35.0','v0.36.0'));let h=$('libraryHelp36');if(!h){h=document.createElement('p');h.id='libraryHelp36';$('projectCopyHelp35').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.36.0 · '+libraryW36().search+' · '+libraryW36().note};
 const libraryAnalyzeBase36=analyze;analyze=function(text,lang){const a=libraryAnalyzeBase36(text,lang);a.version='0.36.0';return a};Aitraaz.analyze=analyze;$('language').addEventListener('change',refreshQuality);refreshQuality();
 </script>
+<script>
+// v0.37 project tags: metadata only, with atomic storage rollback.
+function projectTags37(p){return Array.isArray(p.tags)?p.tags:[]}
+function tagName37(s){return typeof s==='string'?s.normalize('NFC').trim().slice(0,60):''}
+function validTags37(t){return t===undefined||(Array.isArray(t)&&t.length<=100&&t.every(x=>typeof x==='string'&&x===tagName37(x)&&x.length>0)&&new Set(t.map(libraryFold36)).size===t.length)}
+function allTags37(){const names=new Map();library.projects.forEach(p=>projectTags37(p).forEach(t=>{if(!names.has(libraryFold36(t)))names.set(libraryFold36(t),t)}));return [...names.values()]}
+function tagWrite37(change){const before=library.projects.map(p=>({p,has:Object.hasOwn(p,'tags'),tags:p.tags}));try{change();if(storageBlocked)throw Error();localStorage.setItem(projectKey,JSON.stringify(library))}catch(e){before.forEach(x=>{if(x.has)x.p.tags=x.tags;else delete x.p.tags});$('notice').textContent=takeW().failed;return false}paintLibrary();return true}
+function assignTag37(id,name,on=true){const p=library.projects.find(p=>p.id===id),n=tagName37(name);if(!p||!n)return false;const key=libraryFold36(n),canonical=allTags37().find(t=>libraryFold36(t)===key)||n,list=projectTags37(p).filter(t=>libraryFold36(t)!==key);if(on)list.push(canonical);if(list.length>100)return false;return tagWrite37(()=>{p.tags=list})}
+function renameTag37(old,name){const n=tagName37(name),key=libraryFold36(old);if(!n)return false;return tagWrite37(()=>library.projects.forEach(p=>{if(projectTags37(p).some(t=>libraryFold36(t)===key)){const seen=new Set();p.tags=projectTags37(p).map(t=>libraryFold36(t)===key?n:t).filter(t=>{const k=libraryFold36(t);if(seen.has(k))return false;seen.add(k);return true})}}))}
+function deleteTag37(name){if(!confirm(tagW37().confirm+' “'+name+'”?'))return false;return tagWrite37(()=>library.projects.forEach(p=>{if(p.tags)p.tags=p.tags.filter(t=>libraryFold36(t)!==libraryFold36(name))}))}
+const tagParseBase37=parseProject;parseProject=function(text){const p=tagParseBase37(text);if(!validTags37(p.tags))throw Error('Invalid project tags');return p};
+Aitraaz.projects.parse=parseProject;Aitraaz.projects.tags={list:allTags37,get:id=>projectTags37(library.projects.find(p=>p.id===id)||{}).slice(),assign:assignTag37,rename:renameTag37,valid:validTags37};
+</script>
