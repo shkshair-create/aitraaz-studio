@@ -1382,3 +1382,14 @@ $('tagFilter37').onchange=e=>{tagFilter37=e.target.value;paintLibrary()};$('tagA
 $('tagRename37').onclick=()=>{const old=$('tagManage37').value,n=tagName37($('tagRenameInput37').value),filter=tagFilter37;if(!old||!n)return;if(filter===libraryFold36(old))tagFilter37=libraryFold36(n);if(renameTag37(old,n))$('tagRenameInput37').value='';else{tagFilter37=filter;paintLibrary()}};$('tagDelete37').onclick=()=>{const name=$('tagManage37').value;if(name)deleteTag37(name)};
 $('language').addEventListener('change',paintLibrary);Aitraaz.projects.tags.remove=deleteTag37;paintLibrary();
 </script>
+<script>
+// v0.37.0: localized Help and bounded whole-name metadata.
+tagName37=function(s){if(typeof s!=='string')return '';const n=s.normalize('NFC').trim();return n.length<=60?n:''};
+tagCopy37.roman.help+=' Poori library JSON backup mein bhi tags shamil hain. Tag ki zubaan aur naam aap chunte hain.';
+tagCopy37.urdu.help+=' پوری لائبریری کی JSON نقل میں بھی ٹیگ شامل ہیں۔ ٹیگ کی زبان اور نام آپ چنتے ہیں۔';
+tagCopy37.hindi.help+=' पूरी लाइब्रेरी JSON बैकअप में भी टैग शामिल हैं। टैग की भाषा और नाम आप चुनते हैं।';
+tagCopy37.roman.invalid='Tag 1–60 huroof ka ho; har project mein zyada se zyada 100 tags.';tagCopy37.urdu.invalid='ٹیگ ۱ تا ۶۰ حروف کا ہو؛ ہر پروجیکٹ میں زیادہ سے زیادہ ۱۰۰ ٹیگ۔';tagCopy37.hindi.invalid='टैग १–६० अक्षर का हो; हर प्रोजेक्ट में अधिकतम १०० टैग।';
+$('tagAdd37').onclick=()=>{const name=tagName37($('tagName37').value),already=projectTags37(project).some(t=>libraryFold36(t)===libraryFold36(name));if(!name||(!already&&projectTags37(project).length>=100)){$('notice').textContent=tagW37().invalid;return}if(assignTag37(project.id,name)){$('tagName37').value='';$('notice').textContent=''}};
+const tagQualityBase37=refreshQuality;refreshQuality=function(){tagQualityBase37();if(state)state.version='0.37.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.36.0','v0.37.0'));let h=$('projectTagHelp37');if(!h){h=document.createElement('p');h.id='projectTagHelp37';$('libraryHelp36').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.37.0 · '+tagW37().help};
+const tagAnalyzeBase37=analyze;analyze=function(text,lang){const a=tagAnalyzeBase37(text,lang);a.version='0.37.0';return a};Aitraaz.analyze=analyze;$('language').addEventListener('change',refreshQuality);refreshQuality();paintLibrary();
+</script>
