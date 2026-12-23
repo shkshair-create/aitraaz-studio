@@ -1498,3 +1498,35 @@ const weeklyHistoryBase41=weeklyHistoryPaint40;weeklyHistoryPaint40=function(){w
 const weeklyQualityBase41=refreshQuality;refreshQuality=function(){weeklyQualityBase41();if(state)state.version='0.41.0';document.querySelectorAll('summary').forEach(e=>e.textContent=e.textContent.replaceAll('v0.40.0','v0.41.0'));let h=$('weeklyHelp41');if(!h){h=document.createElement('p');h.id='weeklyHelp41';$('weeklyHelp40').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.41.0 · '+weeklyW41().help};
 const weeklyAnalyzeBase41=analyze;analyze=function(text,lang){const a=weeklyAnalyzeBase41(text,lang);a.version='0.41.0';return a};Aitraaz.analyze=analyze;Object.assign(Aitraaz.weekly,{csv:weeklyCSV41,csvField:weeklyCSVField41,refresh:weeklyPaint39});refreshQuality();
 </script>
+<script>
+const weeklyRangeLabels42={roman:['CSV ki tareekh','Shuru ki tareekh','Aakhri tareekh','Sab history ke liye dono khaali rakhein. Chuni hui tareekhon se milne wale haftay CSV mein aayenge.','Dono tareekhein sahi tarteeb mein aur maujooda export history ke andar chunain.'],urdu:['CSV کی تاریخیں','شروع کی تاریخ','آخری تاریخ','تمام دستیاب تاریخ کے لیے دونوں خالی رکھیں۔ منتخب تاریخوں سے ملنے والے ہفتے شامل ہوں گے۔','دونوں تاریخیں درست ترتیب سے اور دستیاب تاریخ کے اندر منتخب کریں۔'],hindi:['CSV की तारीखें','शुरू की तारीख','आख़िरी तारीख','पूरा उपलब्ध इतिहास पाने के लिए दोनों खाली रखें। चुनी गई तारीखों से मिलने वाले सप्ताह शामिल होंगे।','दोनों तारीखें सही क्रम में और उपलब्ध इतिहास के भीतर चुनें।']};
+function weeklyRange42(from,to,now=new Date()){
+ if(from===''&&to==='')return {all:true};
+ const valid=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ if(!valid(from)||!valid(to)||from>to)return null;
+ const first=weeklyKey39(new Date(from+'T12:00:00')),last=weeklyKey39(new Date(to+'T12:00:00')),latest=weeklyKey39(now);let oldest=latest;
+ for(let i=1;i<520;i++)oldest=weeklyPrev39(oldest);
+ return first>=oldest&&last<=latest?{first,last}:null;
+}
+const weeklyAll42=weeklyCSV41;
+function weeklyCSV42(p=project,lang=$('language').value,now=new Date(),from='',to=''){
+ const range=weeklyRange42(from,to,now);if(!range)return null;
+ const csv=weeklyAll42(p,lang,now);if(range.all)return csv;
+ const [header,...rows]=csv.trimEnd().split('\r\n');return [header,...rows.filter(row=>{const k=row.slice(1,11);return k>=range.first&&k<=range.last})].join('\r\n')+'\r\n';
+}
+let rangeOwner42,rangeFrom42='',rangeTo42='';
+const weeklyPaintBase42=weeklyCSVPaint41;
+weeklyCSVPaint41=function(){
+ weeklyPaintBase42();const box=$('weeklyCSV41');if(!box)return;
+ if(rangeOwner42!==project){rangeOwner42=project;rangeFrom42=rangeTo42=''}
+ const w=weeklyRangeLabels42[$('language').value]||weeklyRangeLabels42.roman, group=document.createElement('fieldset');
+ group.innerHTML='<legend></legend><p id="weeklyRangeHint42"></p><p><label for="weeklyFrom42"></label> <input id="weeklyFrom42" type="date" dir="ltr" aria-describedby="weeklyRangeHint42 weeklyCSVStatus41"></p><p><label for="weeklyTo42"></label> <input id="weeklyTo42" type="date" dir="ltr" aria-describedby="weeklyRangeHint42 weeklyCSVStatus41"></p>';
+ group.querySelector('legend').textContent=w[0];group.querySelector('p').textContent=w[3];group.querySelectorAll('label').forEach((e,i)=>e.textContent=w[i+1]);box.querySelector('h3').after(group);
+ const f=$('weeklyFrom42'),t=$('weeklyTo42');f.value=rangeFrom42;t.value=rangeTo42;
+ function update(){rangeFrom42=f.value;rangeTo42=t.value;const ok=!f.validity.badInput&&!t.validity.badInput&&!!weeklyRange42(f.value,t.value);for(const x of [f,t])x.setAttribute('aria-invalid',String(!ok));for(const id of ['weeklyDownload41','weeklyCopyCSV41'])$(id).disabled=!ok;const text=$('weeklyCSVText41');text.value='';text.hidden=true;$('weeklyCSVStatus41').textContent=ok?'':w[4]}
+ f.oninput=t.oninput=f.onchange=t.onchange=update;update();
+};
+weeklyReveal41=function(){const t=$('weeklyCSVText41');t.value=weeklyCSV42(project,$('language').value,new Date(),rangeFrom42,rangeTo42)??'';t.hidden=false;$('weeklyCSVStatus41').textContent=weeklyW41().ready;return t.value};
+const weeklyQualityBase42=refreshQuality;refreshQuality=function(){weeklyQualityBase42();if(state)state.version='0.42.0';document.querySelectorAll('summary,#weeklyHelp41').forEach(e=>{if(e.textContent.includes('v0.41.0'))e.textContent=e.textContent.replaceAll('v0.41.0','v0.42.0')})};
+const weeklyAnalyzeBase42=analyze;analyze=function(text,lang){const a=weeklyAnalyzeBase42(text,lang);a.version='0.42.0';return a};Aitraaz.analyze=analyze;Aitraaz.weekly.csv=weeklyCSV42;refreshQuality();weeklyHistoryPaint40();
+</script>
