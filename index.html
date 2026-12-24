@@ -1530,3 +1530,33 @@ weeklyReveal41=function(){const t=$('weeklyCSVText41');t.value=weeklyCSV42(proje
 const weeklyQualityBase42=refreshQuality;refreshQuality=function(){weeklyQualityBase42();if(state)state.version='0.42.0';document.querySelectorAll('summary,#weeklyHelp41').forEach(e=>{if(e.textContent.includes('v0.41.0'))e.textContent=e.textContent.replaceAll('v0.41.0','v0.42.0')})};
 const weeklyAnalyzeBase42=analyze;analyze=function(text,lang){const a=weeklyAnalyzeBase42(text,lang);a.version='0.42.0';return a};Aitraaz.analyze=analyze;Aitraaz.weekly.csv=weeklyCSV42;refreshQuality();weeklyHistoryPaint40();
 </script>
+<script>
+// v0.43.0: local-calendar presets; CSV remains a read-only overlapping-week projection.
+const weeklyPresetCopy43={
+roman:{legend:'CSV ki tayyar tareekhein',current:'Maujooda hafta',four:'Aakhri 4 haftay (maujooda samait)',all:'Sab history',dates:'Chuni hui tareekhein',help:'Hafta Peer se Itwaar hai. Preset neeche ki tareekhein bharta hai; aap khud bhi badal sakte hain. Milne wale poore haftay export honge. Sab history dono khanay khaali karti hai: maujooda samait 520 haftay. Sirf export badalta hai, history nahi.'},
+urdu:{legend:'CSV کی تیار تاریخیں',current:'موجودہ ہفتہ',four:'آخری ۴ ہفتے (موجودہ سمیت)',all:'تمام تاریخ',dates:'منتخب تاریخیں',help:'ہفتہ پیر سے اتوار ہے۔ یہ بٹن نیچے تاریخیں بھرتے ہیں؛ خود بھی بدل سکتے ہیں۔ ملنے والے پورے ہفتے برآمد ہوں گے۔ تمام تاریخ دونوں خانے خالی کرتی ہے: موجودہ سمیت ۵۲۰ ہفتے۔ صرف برآمد بدلتی ہے، تاریخ نہیں۔'},
+hindi:{legend:'CSV की तैयार तारीखें',current:'वर्तमान सप्ताह',four:'आख़िरी ४ सप्ताह (वर्तमान सहित)',all:'पूरा इतिहास',dates:'चुनी गई तारीखें',help:'सप्ताह सोमवार से रविवार है। ये बटन नीचे तारीखें भरते हैं; खुद भी बदल सकते हैं। मिलने वाले पूरे सप्ताह निर्यात होंगे। पूरा इतिहास दोनों खाने खाली करता है: वर्तमान सहित ५२० सप्ताह। केवल निर्यात बदलता है, इतिहास नहीं।'}};
+function weeklyDay43(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weeklyPreset43(kind,now=new Date()){
+ if(!['current','four','all'].includes(kind)||!Number.isFinite(now.getTime()))return null;
+ const monday=new Date(weeklyKey39(now)+'T12:00:00'),end=new Date(monday);end.setDate(end.getDate()+6);
+ const start=new Date(monday);start.setDate(start.getDate()-(kind==='four'?21:kind==='all'?519*7:0));
+ return {from:kind==='all'?'':weeklyDay43(start),to:kind==='all'?'':weeklyDay43(end),first:weeklyDay43(start),last:weeklyDay43(end)};
+}
+function weeklyDate43(key,lang=$('language').value){return new Intl.DateTimeFormat({roman:'en-IN',urdu:'ur-PK',hindi:'hi-IN'}[lang]||'en-IN',{day:'numeric',month:'long',year:'numeric'}).format(new Date(key+'T12:00:00'))}
+const weeklyPaintBase43=weeklyCSVPaint41;
+weeklyCSVPaint41=function(){
+ weeklyPaintBase43();const box=$('weeklyCSV41');if(!box)return;
+ const lang=$('language').value,w=weeklyPresetCopy43[lang]||weeklyPresetCopy43.roman,f=$('weeklyFrom42'),t=$('weeklyTo42'),group=document.createElement('fieldset');
+ group.id='weeklyPresets43';group.dir=lang==='urdu'?'rtl':'ltr';group.style.cssText='min-width:0';
+ const legend=document.createElement('legend');legend.textContent=w.legend;group.append(legend);
+ for(const kind of ['current','four','all']){const b=document.createElement('button');b.type='button';b.id='weeklyPreset43-'+kind;b.textContent=w[kind];b.style.cssText='max-width:100%;white-space:normal;margin-block:4px;margin-inline-end:8px';b.onclick=()=>{const r=weeklyPreset43(kind);f.value=r.from;t.value=r.to;f.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('input',{bubbles:true}))};group.append(b)}
+ const help=document.createElement('p');help.id='weeklyPresetHelp43';help.textContent=w.help;group.append(help);
+ const dates=document.createElement('p');dates.id='weeklyPresetDates43';dates.setAttribute('role','status');dates.setAttribute('aria-live','polite');dates.style.cssText='overflow-wrap:anywhere';group.append(dates);box.querySelector('fieldset').before(group);
+ function showDates(){const r=weeklyRange42(f.value,t.value);if(!r||f.validity.badInput||t.validity.badInput){dates.textContent=weeklyRangeLabels42[lang][4];return}const all=weeklyPreset43('all');dates.textContent=w.dates+': '+weeklyDate43(f.value||all.first,lang)+' — '+weeklyDate43(t.value||all.last,lang)+(r.all?' · '+w.all:'')}
+ for(const input of [f,t]){input.setAttribute('aria-describedby',input.getAttribute('aria-describedby')+' weeklyPresetHelp43 weeklyPresetDates43');input.style.cssText='max-width:100%;min-width:0';input.addEventListener('input',showDates);input.addEventListener('change',showDates)}showDates();
+};
+const weeklyQualityBase43=refreshQuality;refreshQuality=function(){weeklyQualityBase43();if(state)state.version='0.43.0';document.querySelectorAll('summary,#weeklyHelp41').forEach(e=>{if(e.textContent.includes('v0.42.0'))e.textContent=e.textContent.replaceAll('v0.42.0','v0.43.0')});let h=$('weeklyHelp43');if(!h){h=document.createElement('p');h.id='weeklyHelp43';$('weeklyHelp41').after(h)}h.dir=$('language').value==='urdu'?'rtl':'ltr';h.textContent='v0.43.0 · '+(weeklyPresetCopy43[$('language').value]||weeklyPresetCopy43.roman).help};
+const weeklyAnalyzeBase43=analyze;analyze=function(text,lang){const a=weeklyAnalyzeBase43(text,lang);a.version='0.43.0';return a};Aitraaz.analyze=analyze;Object.assign(Aitraaz.weekly,{preset:weeklyPreset43,formatDate:weeklyDate43});refreshQuality();weeklyHistoryPaint40();
+</script>
+<meta name="aitraaz-build" content="v0.43.0">
